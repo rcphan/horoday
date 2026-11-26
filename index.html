@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Element Horoscope</title>
+<meta name="description" content="A personal daily horoscope based on the Chinese five elements, your birth chart and today's day pillar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm daily ritual, clear and warm
+   IDEA the Chinese almanac (tong shu) page: one day's pillar in big characters, read against your own chart
+   PICTURE the five-element wheel with today's element and yours lit, plus a luck meter
+   COLOUR white paper, ink, vermilion seal red; five element hues for marks
+   TYPE Shippori Mincho for characters and titles + IBM Plex Sans for reading
+   LAYOUT top: greeting, pillar, score, day nav; then wheel+chart left / reading right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#17141a,#efe9e4);--mute:light-dark(#5e5862,#aaa1a6);--line:light-dark(#e6e0dc,#2c2730);--panel:light-dark(#faf7f5,#1b181e);--seal:light-dark(#c8231b,#ff5a4a);--wood:#2f8f4e;--fire:#e0452b;--earth:#c4912a;--metal:#8b929c;--water:#2459a8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.han{font-family:"Shippori Mincho B1","Songti SC",serif}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:18px}
+.brand i{font-style:normal;color:var(--seal)}
+.btn{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--seal) 50%,transparent);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:24px}
+.pillar{display:flex;gap:18px;align-items:center;margin-top:18px}
+.seal{background:var(--seal);color:#fff;border-radius:6px;padding:8px 12px;font-size:clamp(40px,6vw,58px);line-height:1;font-weight:800;writing-mode:vertical-rl;letter-spacing:.08em;flex:none}
+.pillar p{margin:0}
+.pillar b{font-size:19px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.score .num{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(44px,6vw,64px);line-height:1}
+.score .num small{font-size:18px;color:var(--mute);font-weight:600}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 12px}
+.meter i{display:block;height:100%;background:var(--seal);border-radius:5px;transition:width .6s}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 2.2em;gap:10px;align-items:center;font-size:14px}
+.row .mt{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.row .mt i{display:block;height:100%;background:var(--ink)}
+.row.focus{font-weight:600}.row.focus .mt i{background:var(--seal)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.nav{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.nav input{width:auto}
+.main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);margin-top:28px}
+.side{align-self:center}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#wheel text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"IBM Plex Sans",sans-serif}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
+.chart div{border:1px solid var(--line);border-radius:8px;padding:8px 4px;background:var(--panel)}
+.chart small{display:block;color:var(--mute);font-size:13px}
+.chart .han{font-size:28px;line-height:1.1;display:block}
+.chart .dm{border-color:var(--seal)}
+.me{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip span{font-weight:600}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:15px;margin:0 0 2px}
+.god{color:var(--seal);font-weight:600;margin:0 0 14px}
+.lead{font-size:17px;margin:0 0 18px}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;border-top:1px solid var(--line);padding-top:16px}
+.areas p,.dd p{margin:0;font-size:15.5px}
+.areas .focus{grid-column:1/-1;background:var(--panel);border:1px solid var(--seal);border-radius:10px;padding:12px 14px}
+.areas .focus h3{color:var(--seal)}
+.dd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.dd>div{border-radius:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line)}
+.dd .do h3{color:var(--wood)}.dd .dont h3{color:var(--seal)}
+.note{margin-top:14px;padding:12px 14px;border-left:3px solid var(--seal);background:var(--panel);border-radius:0 10px 10px 0}
+.note p{margin:0}
+.luck{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:18px}
+.hours{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hours span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.hours .good{border-color:var(--wood);color:var(--wood);font-weight:600}
+.hours .bad{border-color:var(--seal);color:var(--seal)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.ask{margin:20px 0 0;font-family:"Shippori Mincho B1",serif;font-size:19px;line-height:1.35}
+.share{margin-top:28px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel)}
+.share h3{font-size:17px;margin-bottom:8px}
+.share .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.share input{flex:1 1 220px}
+.status{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:32px;padding-top:14px}
+.foot p{margin:0 0 6px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,10,10,.55)}
+.dlg{padding:clamp(18px,4vw,28px);display:grid;gap:14px;max-height:calc(100dvh - 40px);overflow-y:auto}
+.dlg h2{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+.radio{display:flex;gap:8px;flex-wrap:wrap}
+.radio label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;color:var(--ink);cursor:pointer;font-size:15px}
+.radio input{width:auto;min-height:0}
+.radio label:has(input:checked){border-color:var(--seal);background:color-mix(in srgb,var(--seal) 8%,transparent)}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.check input{width:20px;min-height:20px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+details summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
+.err{color:var(--seal);font-size:14px;margin:0;min-height:1.2em}
+.ov{display:flex;align-items:center;gap:16px;margin:6px 0 12px}
+.ov b{display:block;font-size:15px;margin-top:2px}
+.stars{position:relative;display:inline-block;font-size:16px;letter-spacing:2px;line-height:1;color:var(--line);white-space:nowrap}
+.stars::before{content:"★★★★★"}
+.stars i{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--earth);font-style:normal}
+.stars i::before{content:"★★★★★"}
+.stars.big{font-size:24px}
+.row .stars{justify-self:start}
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.glance small{display:block;color:var(--mute);font-size:13px}
+.glance span{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px}
+.glance .sw{margin:0;flex:none;width:16px;height:16px}
+.yiji{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:24px}
+.officer{border-radius:12px;padding:14px 16px;background:var(--ink);color:var(--bg)}
+.officer .han{font-size:44px;line-height:1;display:block;margin-bottom:4px}
+.officer p{margin:0;font-size:15px}
+.officer small{opacity:.75;font-size:13px;display:block;margin-top:4px}
+.yj{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.yj h3{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:6px}
+.yj h3 .han{font-size:26px;width:38px;height:38px;border-radius:6px;display:grid;place-items:center;color:#fff}
+.yes h3 .han{background:var(--wood)}.no h3 .han{background:var(--seal)}
+.yj ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.yj li{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px;font-size:14px}
+.yj li em{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 85% 10%,#5b2d86 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#a3224a 0%,transparent 50%),linear-gradient(160deg,#160f36,#2a1452 60%,#3a1440);padding:clamp(20px,3vw,40px) max(5vw,16px) clamp(18px,2.5vw,30px)}
+.skybg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative}
+.hero .sub{color:rgba(255,255,255,.75)}
+.hero .brand i{color:#ffb4a8}
+.hero .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.hero .btn:hover{background:rgba(255,255,255,.18)}
+.hero .btn:disabled{opacity:.35}
+.hero input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;color-scheme:dark}
+.hero .pill{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+.hero .pill b{color:#ffd166}
+.hero .top{border-bottom:0;padding-bottom:6px}
+.hero .seal{background:linear-gradient(160deg,#ff5a4a,#c8231b);box-shadow:0 8px 24px rgba(200,35,27,.45)}
+.hero .score{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px}
+.hero .score .num small{color:rgba(255,255,255,.7)}
+.hero .stars{color:rgba(255,255,255,.22)}
+.hero .stars i{color:#ffd166}
+.hero .row .mt{background:rgba(255,255,255,.16)}
+.hero .row .mt i{background:linear-gradient(90deg,#ffd166,#ff8fa3)}
+.hero .row.focus .mt i{background:linear-gradient(90deg,#7ef0b1,#2fbf71)}
+.hero .glance{border-top-color:rgba(255,255,255,.2)}
+.hero .glance small{color:rgba(255,255,255,.7)}
+.hero .glance .sw{border-color:rgba(255,255,255,.5)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:4px}
+.dy{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 9px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font:inherit;transition:transform .2s,background .2s}
+.dy:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+.dy small{font-size:13px;opacity:.8;line-height:1.1}
+.dy b{font-size:13px;line-height:1.1}
+.ring{width:clamp(38px,6vw,54px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),rgba(255,255,255,.14) 0)}
+.ring span{width:76%;aspect-ratio:1;border-radius:50%;background:#1d1240;display:grid;place-items:center;font-weight:600;font-size:clamp(13px,1.6vw,16px);font-variant-numeric:tabular-nums}
+.dy.sel{background:rgba(255,255,255,.2);border-color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.dy.today b{color:#ffd166}
+.dy .han{font-size:15px;opacity:.85;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:rgba(255,255,255,.75);margin:10px 0 22px;justify-content:center}.legend span{white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:0}
+.officer{background:linear-gradient(150deg,#3b2a6b,#1d1240)!important;color:#fff!important;border-radius:20px!important}
+.officer.good{background:linear-gradient(150deg,#1f8a55,#0f4d33)!important}
+.officer.bad{background:linear-gradient(150deg,#d2452f,#7a1a1a)!important}
+.yj{border-radius:20px!important}
+.yes{background:linear-gradient(160deg,color-mix(in srgb,var(--wood) 12%,var(--bg)),var(--bg))!important;border-color:color-mix(in srgb,var(--wood) 30%,var(--line))!important}
+.no{background:linear-gradient(160deg,color-mix(in srgb,var(--seal) 10%,var(--bg)),var(--bg))!important;border-color:color-mix(in srgb,var(--seal) 28%,var(--line))!important}
+.chip,.dd>div,.share,.tease{border-radius:16px!important}
+.guide{border-radius:20px!important}
+.guide>div:nth-child(3n+1){background:linear-gradient(160deg,color-mix(in srgb,var(--water) 7%,var(--bg)),var(--bg))}
+.guide>div:nth-child(3n+2){background:linear-gradient(160deg,color-mix(in srgb,var(--earth) 9%,var(--bg)),var(--bg))}
+.guide>div:nth-child(3n){background:linear-gradient(160deg,color-mix(in srgb,var(--wood) 8%,var(--bg)),var(--bg))}
+.areas .focus{border-radius:16px}
+.btn{border-radius:12px}
+.tease{border:0!important;background:linear-gradient(135deg,#2a1452,#5b2d86);color:#fff;padding:16px 18px!important}
+.tease b{color:#ffd166}
+@media(max-width:600px){.hero .nav{display:none}.strip{gap:4px}.dy{border-radius:14px;padding:8px 2px}.dy .han{display:none}.legend{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.wheelspin{animation:spin 240s linear infinite;transform-origin:var(--o)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.count{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:6px 12px;border-radius:999px;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.35);font-size:14px;color:#ffe3a3}
+.count i{width:8px;height:8px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 0 rgba(255,209,102,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,209,102,0)}100%{box-shadow:0 0 0 0 rgba(255,209,102,0)}}
+@media(prefers-reduced-motion:reduce){.count i{animation:none}}
+.gone{margin:8px 0 12px}
+.gonebox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center;padding:clamp(18px,3vw,32px);border-radius:24px;background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 6%,var(--bg)),var(--bg));border:1px solid var(--line)}
+.gonebox.fut{background:linear-gradient(150deg,#2a1452,#5b2d86);color:#fff;border:0}
+.gonebox.fut .hint{color:rgba(255,255,255,.75)}
+.gonebox h2{margin-bottom:8px}
+.gonebox p{margin:0 0 10px}
+.gonebox .big{font-size:clamp(64px,10vw,110px);line-height:1;writing-mode:vertical-rl;font-weight:800}
+.gonebox .dim{opacity:.25}
+.gonebox .mini{width:min(200px,40vw)}
+.gonebox .mini svg{width:100%;height:auto;display:block;border-radius:12px}
+.areas h3 .stars{font-size:13px;margin-left:6px;vertical-align:1px}
+.guide{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.foot{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.gonebox{grid-template-columns:minmax(0,1fr)}.gonebox .big{writing-mode:horizontal-tb}.guide{grid-template-columns:minmax(0,1fr)!important}}
+.sec{font-size:24px;margin:0 0 12px}
+fieldset.dob{border:0;margin:0;padding:0;min-width:0}
+fieldset.dob legend{font-size:14px;color:var(--mute);padding:0;margin-bottom:4px}
+.dobsel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1fr);gap:6px}
+.dobsel select{padding:10px 6px}
+.remind{display:grid!important;grid-template-columns:auto auto auto;justify-content:start;gap:8px}
+@media(max-width:600px){.remind{grid-template-columns:minmax(0,1fr)!important}.remind .btn,.remind input{width:100%}.remind label{justify-content:space-between}}
+.areas{grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding-top:4px!important}
+.areas>div:not(.focus){display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.areas>div:last-child{border-bottom:0}
+.areas .focus{margin:12px 0 4px}
+@media(max-width:600px){.areas>div:not(.focus){grid-template-columns:minmax(0,1fr);gap:2px}}
+.lower .share{margin-top:0;background:none;border:0;padding:0}
+.god{font-size:14px}
+.streak{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap;background:var(--panel)}
+.pill b{color:var(--seal)}
+.daily{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,4vw,44px);margin-top:28px;padding-bottom:4px}
+.cardbox{perspective:1200px}
+.card{position:relative;width:100%;max-width:320px;aspect-ratio:300/460;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1);cursor:pointer;border:0;padding:0;background:none;display:block}
+.card.open{transform:rotateY(180deg);cursor:default}
+.card>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden}
+.card .back{background:var(--seal);color:#fff;display:grid;place-items:center;text-align:center;padding:24px;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 14px)}
+.card .back .han{font-size:84px;line-height:1;display:block;margin-bottom:12px}
+.card .back p{margin:0;font-weight:600}
+.card .back small{display:block;opacity:.85;margin-top:6px;font-weight:400}
+.card .front{transform:rotateY(180deg)}
+.card .front svg{width:100%;height:100%;display:block}
+.card.locked .back{background:var(--line);color:var(--mute);background-image:none}
+.cardacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sky{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin-bottom:18px}
+.sky .chip{display:flex;gap:12px;align-items:center}
+.sky svg{flex:none}
+.alert{background:color-mix(in srgb,var(--seal) 8%,var(--bg));border:1px solid var(--seal);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.alert p{margin:0}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.guide>div{background:var(--bg);padding:12px 14px}
+.guide small{display:block;color:var(--mute);font-size:13px}
+.guide p{margin:2px 0 0;font-size:15.5px}
+.lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,44px);margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}
+.week{display:grid;gap:6px;margin-top:8px}
+.wk{display:grid;grid-template-columns:6.2em 2.6em minmax(0,1fr) 2.4em;gap:10px;align-items:center;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 4px;border-radius:8px;text-align:left;cursor:pointer;font-family:inherit}
+.wk:hover{background:var(--panel)}
+.wk .han{font-size:17px}
+.wk .mt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.wk .mt i{display:block;height:100%;background:var(--ink)}
+.wk.best .mt i{background:var(--wood)}
+.wk.low .mt i{background:var(--seal)}
+.wk span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tease{margin-top:12px;padding:12px 14px;border:1px dashed var(--mute);border-radius:10px}
+.tease p{margin:0}
+.rate{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.rate{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))}.rate button{padding:0 4px;font-size:14px}
+.rate button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:72px;resize:vertical}
+.hist{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.hist th,.hist td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.hist td.n,.hist th.n{text-align:right;font-variant-numeric:tabular-nums}
+.remind{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.remind input{width:auto}
+@media(max-width:860px){.yiji{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.officer{grid-column:1/-1}}
+@media(max-width:600px){.yiji{grid-template-columns:minmax(0,1fr)}.glance{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:860px){.daily,.lower{grid-template-columns:minmax(0,1fr)}.cardbox{max-width:320px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.areas,.dd,.grid2{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.chart .han{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero"><svg class="skybg" id="skybg" aria-hidden="true"></svg><div class="wrap">
+  <div class="bar">
+    <span class="brand"><i>五行</i> Daily Element Horoscope</span>
+    <div class="streak"><span class="pill" id="streak"></span><span class="pill" id="collected"></span><button class="btn" id="editBtn" type="button">Edit profile</button></div>
+  </div>
+
+  <nav class="strip" id="strip" aria-label="This week, 3 days back to 3 days ahead"></nav>
+  <p class="legend"><span><i style="background:#e5484d"></i>Challenging</span><span><i style="background:#f28c38"></i>Mixed</span><span><i style="background:#f2c14e"></i>Fair</span><span><i style="background:#9ad14b"></i>Good</span><span><i style="background:#2fbf71"></i>Excellent</span></p>
+
+  <section class="top">
+    <div>
+      <h1 id="title">Your elements today</h1>
+      <p class="sub" id="dateline"></p>
+      <p class="count" id="count"></p>
+      <div class="pillar">
+        <div class="seal han" id="sealChars" aria-hidden="true"></div>
+        <div><b id="pillarName"></b><p class="sub" id="pillarDesc"></p></div>
+      </div>
+    </div>
+    <div class="score" aria-live="polite">
+      <small class="sub" id="glanceLbl">Today at a glance</small>
+      <div class="ov"><div class="num" id="scoreNum">–<small>/100</small></div><div><span class="stars big" id="ovStars"></span><b id="ovLabel"></b></div></div>
+      <div class="rows" id="areaRows"></div>
+      <div class="glance" id="glance"></div>
+    </div>
+  </section>
+
+</div></header>
+<div class="band"><div class="wrap">
+  <section class="yiji today-only" aria-label="Auspicious and avoid">
+    <div class="officer" id="officer"></div>
+    <div class="yj yes"><h3><span class="han">宜</span> Auspicious today</h3><ul id="yiList"></ul></div>
+    <div class="yj no"><h3><span class="han">忌</span> Avoid today</h3><ul id="jiList"></ul></div>
+  </section>
+
+  <section class="gone" id="gone" hidden></section>
+
+  <section class="main today-only">
+    <div class="side">
+      <div class="fig" id="fig"><svg id="wheel" role="img" aria-label="Five element wheel showing today's element and yours"></svg></div>
+    </div>
+    <div>
+      <div id="alerts"></div>
+      <h2 id="head"></h2>
+      <p class="god" id="god"></p>
+      <p class="lead" id="lead"></p>
+      <div class="areas" id="areas"></div>
+      <div class="note" id="rel"></div>
+      <p class="ask" id="ask"></p>
+    </div>
+  </section>
+
+  <section class="daily today-only" aria-label="Today only">
+    <div class="cardbox">
+      <h2 class="sec">Today's card</h2>
+      <button class="card" id="card" type="button" aria-label="Draw today's card">
+        <div class="back" id="cardBack"></div>
+        <div class="front" id="cardFront"></div>
+      </button>
+      <div class="cardacts">
+        <button class="btn" id="saveCard" type="button" hidden>Save card image</button>
+      </div>
+      <p class="hint" id="cardNote" style="margin-top:6px"></p>
+    </div>
+    <div>
+      <h2 class="sec">Make today work</h2>
+      <div class="guide" id="guide"></div>
+    </div>
+  </section>
+
+  <section class="lower today-only">
+    <div>
+      <h2 class="sec">Tonight's check-in</h2>
+      <p class="sub" id="ciSub">How did today really go? Your ratings show how well the readings match your life.</p>
+      <div class="rate" id="rate" role="group" aria-label="Rate the day"></div>
+      <label for="ciNote">One line about today (optional)<textarea id="ciNote" placeholder="What happened, what you noticed…"></textarea></label>
+      <div class="cardacts"><button class="btn pri" id="ciSave" type="button">Save check-in</button></div>
+      <p class="status" id="ciStatus" role="status"></p>
+      <div class="scroll"><table class="hist" id="hist"></table></div>
+      <p class="hint" id="match"></p>
+    </div>
+    <div>
+      <div class="share">
+        <h2 class="sec">Take today with you</h2>
+        <div class="acts">
+          <input type="email" id="shareEmail" placeholder="name@example.com" aria-label="Email address">
+          <button class="btn pri" id="sendBtn" type="button" hidden>Send email</button>
+          <button class="btn" id="mailBtn" type="button">Open in mail app</button>
+          <button class="btn" id="copyBtn" type="button">Copy summary</button>
+          <button class="btn" id="shareBtn" type="button" hidden>Share…</button>
+        </div>
+        <p class="status" id="shareStatus" role="status"></p>
+        <h3 style="margin-top:18px">Don't miss tomorrow</h3>
+        <p class="sub" style="font-size:15px;margin:0">Tomorrow's card only exists tomorrow.</p>
+        <div class="remind">
+          <label for="remTime" style="display:flex;align-items:center;gap:8px">Time<input type="time" id="remTime" value="07:30"></label>
+          <button class="btn" id="gcalBtn" type="button">Google Calendar</button>
+          <button class="btn" id="remBtn" type="button">Apple / Outlook</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <button class="btn" id="chartBtn" type="button">My chart and how it works</button>
+    <span>For fun and reflection, not prediction. Your details stay in this browser.</span>
+  </div>
+</div></div>
+
+<dialog id="chartDlg" aria-labelledby="chartTitle">
+  <div class="dlg">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><h2 id="chartTitle">My chart</h2><button class="btn" type="button" id="chartClose">Close</button></div>
+    <p class="hint">These don't change from day to day, so they live here instead of on your daily page.</p>
+    <div class="chart" id="chart"></div>
+    <div class="me" id="me"></div>
+    <div class="note" id="cycle"></div>
+    <div class="note" id="west"></div>
+    <details><summary>How the reading works</summary>
+    <p class="hint">Your chart has four pillars (year, month, day, hour), each a Heavenly Stem and an Earthly Branch. The stem of your birth day is your Day Master, the element that represents you. Every calendar day has its own pillar, which repeats every 60 days. Today's stem is read against your Day Master through the classic Ten Gods relationships. Today's animal is compared with your year and day animals. The almanac's 12-day cycle of day types sets the auspicious and avoid lists, and the moon phase adjusts the scores.</p>
+    <p class="hint">Method: the year and month start on the solar terms (Li Chun is about 4 February), the hour uses true solar time for your birthplace, and a birth at 23:00 solar time or later counts as the next day. Chart strength is a simple estimate, without hidden stems. The score and star formula is this site's own.</p></details>
+  </div>
+</dialog>
+
+<dialog id="onb" aria-labelledby="onbTitle">
+  <form class="dlg" id="pf" method="dialog" novalidate>
+    <div>
+      <h2 id="onbTitle">Let's set up your chart</h2>
+      <p class="hint">Your details stay in this browser. They're used only to calculate your reading.</p>
+    </div>
+    <div class="grid2">
+      <label class="full" for="pName">Name<input id="pName" autocomplete="given-name" required></label>
+      <fieldset class="dob"><legend>Date of birth</legend>
+        <div class="dobsel"><select id="pDay" aria-label="Day"></select><select id="pMonth" aria-label="Month"></select><select id="pYear" aria-label="Year"></select></div>
+      </fieldset>
+      <label for="pTime">Time of birth<input type="time" id="pTime"></label>
+      <label class="check full" for="pNoTime"><input type="checkbox" id="pNoTime"> I don't know my birth time</label>
+      <label class="full" for="pPlace">Place of birth<input id="pPlace" placeholder="Town or city, e.g. Hat Yai, Thailand" autocomplete="off"></label>
+      <p class="hint full" id="pPlaceHint">Type it any way you like. We find its time zone automatically.</p>
+      <details class="full" id="locDet">
+        <summary>Advanced: set longitude and time zone yourself (optional)</summary>
+        <div class="grid2" style="margin-top:8px">
+          <label for="pLon">Longitude (east +, west −)<input type="number" step="0.01" id="pLon" placeholder="100.50"></label>
+          <label for="pTz">UTC offset at birth (hours)<input type="number" step="0.25" id="pTz" placeholder="7"></label>
+          <p class="hint full">If daylight saving was in effect when you were born, add 1 to the offset. Singapore and Malaysia used UTC+7:30 before 1982.</p>
+        </div>
+      </details>
+      <div class="full"><span class="hint">Gender (sets the direction of your 10-year luck cycles)</span>
+        <div class="radio" style="margin-top:4px">
+          <label><input type="radio" name="pGender" value="male"> Male</label>
+          <label><input type="radio" name="pGender" value="female"> Female</label>
+        </div>
+      </div>
+      <label for="pFocus">What matters most to you now?
+        <select id="pFocus"><option value="work">Career and work</option><option value="money">Wealth and money</option><option value="love">Love and relationships</option><option value="health">Health and energy</option><option value="none">A bit of everything</option></select>
+      </label>
+      <label for="pEmail">Email (optional, for summaries)<input type="email" id="pEmail" autocomplete="email" placeholder="name@example.com"></label>
+    </div>
+    <p class="err" id="pErr" role="alert"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn" type="button" id="pCancel">Cancel</button>
+      <button class="btn pri" type="submit">Show my reading</button>
+    </div>
+  </form>
+</dialog>
+
+<script id="core">
+/* ---------- Pure calculations (no DOM) ---------- */
+const S=[["甲","Jia"],["乙","Yi"],["丙","Bing"],["丁","Ding"],["戊","Wu"],["己","Ji"],["庚","Geng"],["辛","Xin"],["壬","Ren"],["癸","Gui"]];
+const B=[["子","Rat",4],["丑","Ox",2],["寅","Tiger",0],["卯","Rabbit",0],["辰","Dragon",2],["巳","Snake",1],["午","Horse",1],["未","Goat",2],["申","Monkey",3],["酉","Rooster",3],["戌","Dog",2],["亥","Pig",4]];
+const E=[
+ {n:"Wood",h:"木",c:"var(--wood)",hex:"#2f8f4e",col:"Green",dir:"East",num:"3 and 8",trait:"growth, plans and flexibility"},
+ {n:"Fire",h:"火",c:"var(--fire)",hex:"#e0452b",col:"Red",dir:"South",num:"2 and 7",trait:"warmth, visibility and passion"},
+ {n:"Earth",h:"土",c:"var(--earth)",hex:"#c4912a",col:"Yellow or brown",dir:"Centre",num:"5 and 0",trait:"stability, care and patience"},
+ {n:"Metal",h:"金",c:"var(--metal)",hex:"#8b929c",col:"White or gold",dir:"West",num:"4 and 9",trait:"precision, decisions and standards"},
+ {n:"Water",h:"水",c:"var(--water)",hex:"#2459a8",col:"Black or blue",dir:"North",num:"1 and 6",trait:"insight, adaptability and depth"}];
+const CITIES=[["Bangkok, Thailand",100.50,7],["Chiang Mai, Thailand",98.98,7],["Phuket, Thailand",98.39,7],["Khon Kaen, Thailand",102.83,7],["Hat Yai, Thailand",100.47,7],["Jakarta, Indonesia",106.85,7],["Surabaya, Indonesia",112.75,7],["Bandung, Indonesia",107.61,7],["Medan, Indonesia",98.67,7],["Denpasar (Bali), Indonesia",115.22,8],["Makassar, Indonesia",119.43,8],["Singapore",103.82,8],["Kuala Lumpur, Malaysia",101.69,8],["Penang, Malaysia",100.33,8],["Ho Chi Minh City, Vietnam",106.66,7],["Hanoi, Vietnam",105.85,7],["Phnom Penh, Cambodia",104.92,7],["Vientiane, Laos",102.63,7],["Yangon, Myanmar",96.16,6.5],["Manila, Philippines",120.98,8],["Hong Kong",114.17,8],["Macau",113.54,8],["Taipei, Taiwan",121.56,8],["Beijing, China",116.40,8],["Shanghai, China",121.47,8],["Guangzhou, China",113.26,8],["Shenzhen, China",114.06,8],["Chengdu, China",104.07,8],["Tokyo, Japan",139.69,9],["Osaka, Japan",135.50,9],["Seoul, South Korea",126.98,9],["Delhi, India",77.21,5.5],["Mumbai, India",72.88,5.5],["Dhaka, Bangladesh",90.41,6],["Kathmandu, Nepal",85.32,5.75],["Colombo, Sri Lanka",79.86,5.5],["Dubai, UAE",55.27,4],["Riyadh, Saudi Arabia",46.72,3],["Istanbul, Turkey",28.98,3],["Moscow, Russia",37.62,3],["London, UK",-0.13,0],["Paris, France",2.35,1],["Berlin, Germany",13.40,1],["Amsterdam, Netherlands",4.90,1],["Madrid, Spain",-3.70,1],["Rome, Italy",12.50,1],["Zurich, Switzerland",8.54,1],["Stockholm, Sweden",18.07,1],["Johannesburg, South Africa",28.05,2],["Cairo, Egypt",31.24,2],["Lagos, Nigeria",3.38,1],["Nairobi, Kenya",36.82,3],["New York, USA",-74.01,-5],["Chicago, USA",-87.63,-6],["Denver, USA",-104.99,-7],["Los Angeles, USA",-118.24,-8],["San Francisco, USA",-122.42,-8],["Honolulu, USA",-157.86,-10],["Toronto, Canada",-79.38,-5],["Vancouver, Canada",-123.12,-8],["Mexico City, Mexico",-99.13,-6],["São Paulo, Brazil",-46.63,-3],["Buenos Aires, Argentina",-58.38,-3],["Sydney, Australia",151.21,10],["Melbourne, Australia",144.96,10],["Brisbane, Australia",153.03,10],["Perth, Australia",115.86,8],["Auckland, New Zealand",174.76,12]];
+const HOURS=["23:00–01:00","01:00–03:00","03:00–05:00","05:00–07:00","07:00–09:00","09:00–11:00","11:00–13:00","13:00–15:00","15:00–17:00","17:00–19:00","19:00–21:00","21:00–23:00"];
+
+const mod=(a,n)=>((a%n)+n)%n;
+const cyc=(s,b)=>{for(let i=0;i<60;i++)if(i%10===s&&i%12===b)return i;return 0};
+const dayIdx=(y,m,d)=>mod(Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,1))/864e5)+54,60);
+function sunLon(ms){const n=ms/864e5+2440587.5-2451545,g=(357.528+.9856003*n)*Math.PI/180;return mod(280.460+.9856474*n+1.915*Math.sin(g)+.020*Math.sin(2*g),360)}
+function eot(ms){const d=new Date(ms),N=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5,b=2*Math.PI*(N-81)/365;return 9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b)}
+const seg=ms=>Math.floor(mod(sunLon(ms)-15,360)/30);
+function findJie(ms,dir){let a=ms,s0=seg(ms),b=ms;for(let i=0;i<40;i++){b=a+dir*864e5;if(seg(b)!==s0)break;a=b}let lo=a,hi=b;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(seg(m)===s0)lo=m;else hi=m}return(lo+hi)/2}
+function yearMonth(ms,cy,cm){const L=sunLon(ms),Y=(cm<=2&&L>=270&&L<315)?cy-1:cy,ys=mod(Y-4,10),yb=mod(Y-4,12),mi=Math.floor(mod(L-315,360)/30);return{ys,yb,ms:mod((ys%5)*2+2+mi,10),mb:mod(mi+2,12)}}
+function godKey(dm,o){const r=mod((o>>1)-(dm>>1),5),sp=(dm%2)===(o%2);return[["friend","rob"],["eat","hurt"],["iwealth","dwealth"],["kill","off"],["ires","dres"]][r][sp?0:1]}
+function brRel(a,b){if(a===b)return"same";if(mod(a-b,12)===6)return"clash";if((a+b)%12===1)return"harmony";if(a%4===b%4)return"trine";return"none"}
+const WEST=[[1,20,"Aquarius","Air","independent, inventive, idealistic"],[2,19,"Pisces","Water","intuitive, gentle, imaginative"],[3,21,"Aries","Fire","bold, direct, energetic"],[4,20,"Taurus","Earth","steady, sensual, loyal"],[5,21,"Gemini","Air","curious, quick, sociable"],[6,21,"Cancer","Water","caring, protective, sensitive"],[7,23,"Leo","Fire","warm, proud, generous"],[8,23,"Virgo","Earth","precise, helpful, thoughtful"],[9,23,"Libra","Air","fair, charming, diplomatic"],[10,23,"Scorpio","Water","intense, loyal, perceptive"],[11,22,"Sagittarius","Fire","adventurous, honest, optimistic"],[12,22,"Capricorn","Earth","ambitious, patient, disciplined"]];
+function westSign(m,d){let r=WEST[11];for(const w of WEST)if(m>w[0]||(m===w[0]&&d>=w[1]))r=w;if(m===1&&d<20)r=WEST[11];return r}
+
+/* Build the natal chart from a profile */
+function buildChart(p){
+  const[y,m,d]=p.dob.split("-").map(Number);
+  const known=!!p.time&&!p.noTime;
+  const[hh,mm]=(known?p.time:"12:00").split(":").map(Number);
+  const tz=isFinite(+p.tz)&&p.tz!==""?+p.tz:7, lon=isFinite(+p.lon)&&p.lon!==""?+p.lon:tz*15;
+  const utc=Date.UTC(y,m-1,d,hh,mm)-tz*36e5;
+  const solar=utc+lon*240e3+eot(utc)*6e4;
+  const sd=new Date(solar);
+  let dY=sd.getUTCFullYear(),dM=sd.getUTCMonth()+1,dD=sd.getUTCDate(),h=sd.getUTCHours()+sd.getUTCMinutes()/60;
+  if(!known){dY=y;dM=m;dD=d}
+  let di=dayIdx(dY,dM,dD); const late=known&&h>=23; if(late)di=mod(di+1,60);
+  const ym=yearMonth(utc,y,m);
+  const P={y:[ym.ys,ym.yb],m:[ym.ms,ym.mb],d:[di%10,di%12]};
+  if(known){const hb=Math.floor(mod(h+1,24)/2);P.h=[mod((P.d[0]%5)*2+hb,10),hb]}
+  const dm=P.d[0],dmE=dm>>1;
+  // strength: stems weight 1 (excluding DM), branches 1, month branch 2
+  const cnt=[0,0,0,0,0];
+  for(const k of["y","m","h"])if(P[k])cnt[P[k][0]>>1]+=1;
+  for(const k of["y","d","h"])if(P[k])cnt[B[P[k][1]][2]]+=1;
+  cnt[B[P.m[1]][2]]+=2;
+  const tot=cnt.reduce((a,b)=>a+b,0),sup=cnt[dmE]+cnt[mod(dmE+4,5)],strong=sup/tot>=.5;
+  const fav=strong?[mod(dmE+1,5),mod(dmE+2,5),mod(dmE+3,5)]:[mod(dmE+4,5),dmE];
+  // luck cycles
+  let luck=null;
+  if(p.gender==="male"||p.gender==="female"){
+    const fwd=(ym.ys%2===0)===(p.gender==="male"),dir=fwd?1:-1;
+    const jie=findJie(utc,dir),start=Math.abs(jie-utc)/864e5/3;
+    const mi=cyc(P.m[0],P.m[1]);
+    const age=(Date.now()-utc)/(365.2422*864e5);
+    const list=[];for(let k=1;k<=9;k++){const c=mod(mi+dir*k,60);list.push({s:c%10,b:c%12,from:start+10*(k-1),to:start+10*k})}
+    const cur=list.find(x=>age>=x.from&&age<x.to)||null;
+    luck={fwd,start,list,cur,age};
+  }
+  const ws=westSign(m,d);
+  const wk=new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  return{P,dm,dmE,cnt,strong,fav,luck,known,late,ws,wk,yb:P.y[1],db:P.d[1],dob:p.dob};
+}
+
+/* Read one calendar day against a chart */
+const ADJ={friend:[5,-3,3,4],rob:[3,-12,-2,0],eat:[4,3,8,5],hurt:[6,-4,-6,-3],iwealth:[4,10,3,-3],dwealth:[5,8,2,2],kill:[-6,-6,-5,-8],off:[8,0,4,0],ires:[3,-3,-5,-2],dres:[6,0,3,8]};
+const OFF=[
+ ["建","Establish","neutral","A day for setting things up.",["Starting new plans","Meeting superiors","Signing up for courses"],["Moving house","Starting renovations"]],
+ ["除","Remove","good","Clear out the old to make room.",["Cleaning and decluttering","Health check-ups","Ending bad habits"],["Weddings","Big celebrations"]],
+ ["滿","Full","neutral","Abundance, but beware excess.",["Celebrations","Shopping","Collecting payments"],["Legal disputes","Overeating"]],
+ ["平","Balance","neutral","Even, ordinary energy.",["Repairs and maintenance","Routine work","Fair negotiations"],["Long trips","Big launches"]],
+ ["定","Stable","good","Things set firmly today.",["Signing contracts","Engagements","Hiring","Planting"],["Lawsuits","Travel"]],
+ ["執","Initiate","good","Hold on and take charge.",["Setting goals","Organising finances","Hiring"],["Moving house","Lending money"]],
+ ["破","Destruction","bad","Breaking energy. Good only for endings.",["Breaking bad habits","Demolition and clear-outs"],["Weddings","Signing contracts","Opening a business","Travel"]],
+ ["危","Danger","good","Proceed with care and it turns out well.",["Prayer and reflection","Careful planning"],["Heights and risky sports","Speculative ventures"]],
+ ["成","Success","good","One of the best days in the cycle.",["Launches","Weddings","Contracts","Moving house"],["Lawsuits"]],
+ ["收","Receive","neutral","A day to gather and harvest.",["Collecting debts","Buying assets","Enrolling in study"],["Starting a journey","Medical procedures"]],
+ ["開","Open","good","Doors open easily.",["Opening a business","Starting a new job","Weddings","Travel"],["Ground-breaking","Funerals"]],
+ ["閉","Close","bad","Energy closes in. Turn inward.",["Saving money","Rest and reflection"],["Opening a business","Starting new projects","Travel"]]];
+const PYJ={friend:["Team projects","Lending money"],rob:["Negotiating","Gambling or risky trades"],eat:["Creative work","Overindulging"],hurt:["Brainstorming","Arguing with your boss"],iwealth:["Sales and side deals","Get-rich-quick offers"],dwealth:["Budgeting and paying bills","Cutting corners"],kill:["Exercise and hard tasks","Confrontations"],off:["Interviews and paperwork","Breaking rules"],ires:["Study and research","Big purchases"],dres:["Asking for help","Procrastinating"]};
+const MOONFX={"New Moon":[1,3,0,0,-1,"Setting intentions","Rushing results","Best for planting seeds, not harvesting."],"Waxing Crescent":[1,3,3,0,0,"Starting small","Giving up early","Growing energy, good for first steps."],"First Quarter":[0,2,2,0,-2,"Pushing through obstacles","Overcommitting","Effort pays, but watch for strain."],"Waxing Gibbous":[2,4,3,1,0,"Refining your work","Last-minute changes","Building toward results. Career and money lean up."],"Full Moon":[2,0,0,6,-4,"Celebrating","Emotional showdowns","Feelings run high. Love is lit, but rest more."],"Waning Gibbous":[0,0,-1,2,2,"Sharing what you know","Impulse buys","Good for sharing and finishing, less for launching."],"Last Quarter":[-1,-2,-2,0,2,"Decluttering","Starting big projects","Release what isn't working."],"Waning Crescent":[-2,-3,-2,0,4,"Rest","Launching","Low tide. Rest and recharge."]};
+const REM={friend:1,rob:1,eat:4,hurt:4,iwealth:0,dwealth:0,kill:4,off:4,ires:1,dres:2};
+function readDay(ch,y,m,d){
+  const ti=dayIdx(y,m,d),ts=ti%10,tb=ti%12,tE=ts>>1,tbE=B[tb][2];
+  const noon=Date.UTC(y,m-1,d,5);const ym=yearMonth(noon,y,m);
+  const key=godKey(ch.dm,ts);
+  const rY=brRel(tb,ch.yb),rD=brRel(tb,ch.db);
+  const RV={same:3,clash:-14,harmony:10,trine:7,none:0};
+  let sc=55+(ch.fav.includes(tE)?14:-9)+(ch.fav.includes(tbE)?7:-4)+RV[rY]+Math.round(RV[rD]*.7);
+  if(ch.luck&&ch.luck.cur)sc+=ch.fav.includes(ch.luck.cur.s>>1)?4:-2;
+  if(key==="kill")sc-=4;if(key==="dres"||key==="eat")sc+=3;
+  const off=OFF[mod(tb-ym.mb,12)];sc+=off[2]==="good"?4:off[2]==="bad"?-6:0;
+  const mn=moon(noon),mf=MOONFX[mn.name];sc+=mf[0];
+  sc=Math.max(18,Math.min(97,sc));
+  const areas=ADJ[key].map((a,i)=>Math.max(10,Math.min(99,sc+a+mf[i+1])));
+  const yi=off[4].map(t=>[t,0]).concat([[PYJ[key][0],1],[mf[5],2]]);
+  const ji=off[5].map(t=>[t,0]).concat([[PYJ[key][1],1],[mf[6],2]]);
+  if(rY==="clash")ji.push(["Major decisions",1]);if(rD==="clash")ji.push(["Long trips",1]);
+  let le=mod(ch.dmE+REM[key],5);if(!ch.fav.includes(le))le=ch.fav[0];
+  const hrs=HOURS.map((t,hb)=>{const hs=mod((ts%5)*2+hb,10);let v=0;const r=brRel(hb,ch.db);v+=r==="harmony"?3:r==="trine"?2:r==="clash"?-5:0;if(brRel(hb,ch.yb)==="clash")v-=2;if(ch.fav.includes(B[hb][2]))v+=2;if(ch.fav.includes(hs>>1))v+=1;return{hb,t,v}});
+  const sorted=[...hrs].sort((a,b)=>b.v-a.v);
+  const good=sorted.slice(0,3).map(x=>x.hb),bad=hrs.filter(x=>brRel(x.hb,ch.db)==="clash").map(x=>x.hb);
+  const sun=westSign(m,d);
+  return{ti,ts,tb,tE,ym,key,rY,rD,sc,areas,off,mn,mf,yi,ji,le,good,bad,sun,wk:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+}
+/* ---------- Daily extras: card imagery, sky, special days ---------- */
+const SIMG=[["Tall Tree","Grow toward the light; one honest inch of progress is enough."],["Climbing Vine","Bend, don't break. The flexible path finds the way around."],["Rising Sun","Be seen. Warmth given freely comes back to you."],["Candle Flame","A small, steady light beats a bonfire. Focus your attention."],["Mountain","Stand firm and let others come to you."],["Garden Soil","Tend what is already planted before you sow something new."],["Iron Axe","Cut cleanly. One clear decision frees a lot of energy."],["Polished Jewel","Refine the details; quality speaks louder today."],["Open Sea","Think big and move with the current, not against it."],["Gentle Rain","Quiet influence works. A kind word soaks in deeply."]];
+const BIMG=[["Midnight","Plans made quietly now will matter later."],["Ploughed Field","Patient, repetitive work is secretly building something."],["Forest","Courage is rewarded, but know where the path leads."],["Spring Garden","Gentleness and diplomacy open doors."],["Storm Cloud","Change is stirring under the surface; stay adaptable."],["Noon Heat","Insight comes quickly. Check it before you act."],["Galloping Road","Momentum is high; choose the direction before the speed."],["Orchard","Share what you have; generosity ripens into goodwill."],["Mountain Pass","Clever solutions beat brute force."],["Harvest Bell","Order and presentation get noticed."],["Watchtower","Loyalty and protection matter; guard what is yours."],["Deep Lake","Rest and reflection refill the well."]];
+const WORDS=["Patience","Clarity","Courage","Kindness","Focus","Release","Begin","Listen","Simplify","Trust","Gratitude","Balance","Curiosity","Honesty","Rest","Discipline","Play","Connection","Boundaries","Generosity","Presence","Momentum","Humility","Renewal","Precision","Openness","Resolve","Grace","Wonder","Steadiness"];
+const TERMS=[["春分","Spring Equinox"],["清明","Clear and Bright"],["穀雨","Grain Rain"],["立夏","Start of Summer"],["小滿","Grain Buds"],["芒種","Grain in Ear"],["夏至","Summer Solstice"],["小暑","Minor Heat"],["大暑","Major Heat"],["立秋","Start of Autumn"],["處暑","End of Heat"],["白露","White Dew"],["秋分","Autumn Equinox"],["寒露","Cold Dew"],["霜降","Frost's Descent"],["立冬","Start of Winter"],["小雪","Minor Snow"],["大雪","Major Snow"],["冬至","Winter Solstice"],["小寒","Minor Cold"],["大寒","Major Cold"],["立春","Start of Spring"],["雨水","Rain Water"],["驚蟄","Awakening of Insects"]];
+const hashStr=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function moon(ms){const age=mod((ms-Date.UTC(2000,0,6,18,14))/864e5,29.530588853),f=age/29.530588853;
+  const names=[[1.2,"New Moon","Set an intention; beginnings take root."],[6.4,"Waxing Crescent","Take the first small steps."],[8.4,"First Quarter","Push through the first obstacle."],[13.8,"Waxing Gibbous","Refine and adjust; it's almost ripe."],[15.8,"Full Moon","Emotions and results peak; celebrate and let go."],[21.1,"Waning Gibbous","Share what you've learned."],[23.1,"Last Quarter","Clear out what isn't working."],[28.3,"Waning Crescent","Rest and reflect before the next cycle."],[30,"New Moon","Set an intention; beginnings take root."]];
+  const n=names.find(x=>age<x[0]);return{age,f,name:n[1],tip:n[2]}}
+function dayExtras(ch,y,m,d,tzMin,name){
+  const st=Date.UTC(y,m-1,d)+tzMin*6e4,en=st+864e5;
+  const L0=sunLon(st),L1=sunLon(en),i0=Math.floor(L0/15),i1=Math.floor(L1/15);
+  const termToday=i0!==i1?TERMS[i1%24]:null,cur=TERMS[i0%24],next=TERMS[(i0+1)%24],toNext=Math.ceil(((i0+1)*15-L0)/.9856);
+  const mn=moon(st+432e5);
+  const ti=dayIdx(y,m,d),ts=ti%10,tb=ti%12;
+  const [by,bm,bd]=ch.dob.split("-").map(Number);
+  const special=[];
+  if(bm===m&&bd===d)special.push(["Happy birthday!","A new personal year begins. Today's reading carries extra weight for the year ahead."]);
+  if(ts===ch.P.d[0]&&tb===ch.P.d[1])special.push(["Pillar return","Today's pillar is the same as your birth-day pillar, which happens once every 60 days. A powerful day to restart a habit or launch something personal."]);
+  if(mod(tb-ch.P.y[1],12)===6)special.push(["Clash day","Today's animal clashes with your birth year. Keep plans flexible and double-check travel and contracts."]);
+  if(termToday)special.push([`${termToday[1]} (${termToday[0]})`,"A new solar term begins today, and the season's energy shifts. A good moment to reset routines."]);
+  if(mn.name==="Full Moon"||mn.name==="New Moon")if(mn.age<1.2||mn.age>28.3||(mn.age>13.8&&mn.age<15.8))special.push([mn.name,mn.tip]);
+  const seed=hashStr(`${y}-${m}-${d}|${name}|${ch.dob}`);
+  return{termToday,cur,next,toNext,moon:mn,special,word:WORDS[seed%WORDS.length],stemImg:SIMG[ts],brImg:BIMG[tb],no:ti+1};
+}
+if(typeof module!=="undefined")module.exports={buildChart,readDay,dayIdx,yearMonth,S,B,E,sunLon,findJie,dayExtras,moon};
+</script>
+
+<script>
+{
+/* ---------- EmailJS (optional real sending). Fill these three to enable the Send button. See README. ---------- */
+const EMAILJS={publicKey:"",serviceId:"",templateId:""};
+
+const THAI=[["Sunday","Red","#d62828"],["Monday","Yellow","#f2c500"],["Tuesday","Pink","#ee6fa6"],["Wednesday","Green","#2f9e44"],["Thursday","Orange","#f08c00"],["Friday","Light blue","#5bb6f0"],["Saturday","Purple","#7b3fb0"]];
+const GOD={
+ friend:{zh:"比肩",en:"Friend",head:"A day among equals",lead:"Today carries your own element at your own polarity. Your confidence is strong and you feel like yourself. The catch is that everyone else does too.",work:"Good for teamwork with peers and for pushing your own ideas. Expect people to hold their ground as firmly as you do.",money:"Steady, not lucky. Split costs fairly and avoid lending on impulse.",love:"Easy companionship. Be a partner rather than a rival when opinions differ.",health:"Energy runs high. Use it through exercise rather than stubbornness.",dos:"Work alongside a friend, start something you've been putting off, trust your own judgement.",donts:"Turn every disagreement into a contest, or refuse help just to prove a point."},
+ rob:{zh:"劫財",en:"Rob Wealth",head:"Competition sharpens you",lead:"Your element returns at the opposite polarity. It feels like a sibling: supportive, but also competing for the same thing. Drive is high and so is impulsiveness.",work:"Good for bold pitches, negotiation and sales. Guard credit for your work and keep agreements in writing.",money:"The classic \"watch your wallet\" day. Avoid gambling, risky trades and generous loans.",love:"Passionate, but jealousy can flare. Say what you need plainly.",health:"You may push too hard. Pace physical effort and cool your temper.",dos:"Compete cleanly, network, make the brave ask.",donts:"Spend to impress, take big financial risks, or argue over small stakes."},
+ eat:{zh:"食神",en:"Eating God",head:"An easy, creative flow",lead:"Your element flows into today's. This is the gentlest form of self-expression: ideas come easily and pleasure counts.",work:"Excellent for writing, design, teaching and anything you make with your hands. Present work rather than defending it.",money:"Good for earning through talent and skill. Small treats are fine.",love:"Warm, playful and generous. A good day for a date or a shared meal.",health:"Enjoy food but don't overindulge. Rest comes easily.",dos:"Create, cook, share what you know, enjoy something simple.",donts:"Drift into laziness, or overeat because the mood is good."},
+ hurt:{zh:"傷官",en:"Hurting Officer",head:"Brilliant, outspoken, a little rebellious",lead:"Your element pours into today's at the opposite polarity. Wit and originality peak, and so does the urge to break rules or speak too sharply.",work:"Great for innovation, problem-solving and performance. Be careful with criticism of bosses or rules.",money:"Clever ideas, but they're not the same as cash. Don't sign anything hastily.",love:"Charming but sharp-tongued. Think twice before the cutting remark.",health:"Nervous energy. Breathe, walk, and avoid draining yourself.",dos:"Pitch the unconventional idea, perform, solve the hard problem.",donts:"Argue with authority, overpromise, or send the angry message."},
+ iwealth:{zh:"偏財",en:"Indirect Wealth",head:"Opportunity is in the air",lead:"Your element controls today's at the same polarity. You feel in command of resources and open to unexpected chances.",work:"Good for deals, side projects, networking and decisive action on opportunities.",money:"Windfalls and sales are possible. Take calculated risks only, and never with money you can't lose.",love:"Sociable and generous. You may meet someone interesting while out.",health:"You'll be busy and tempted to skip meals and sleep. Don't.",dos:"Follow up a lead, travel, be generous socially.",donts:"Chase quick money, or spread yourself across too many plans."},
+ dwealth:{zh:"正財",en:"Direct Wealth",head:"Steady effort, real reward",lead:"Your element controls today's at the opposite polarity. This is earned, practical success, where diligence pays.",work:"Ideal for budgeting, admin, closing tasks and patient execution.",money:"Good for saving, planning, paying bills and sensible purchases.",love:"Show love through reliability: keep promises, do the practical thing.",health:"Stable. Keep a regular routine.",dos:"Finish what you started, review your finances, keep your word.",donts:"Cut corners, or be so careful you miss the human side."},
+ kill:{zh:"七殺",en:"Seven Killings",head:"Pressure that forges you",lead:"Today's element controls yours at the same polarity. This is the most intense form of pressure: challenges, deadlines, someone pushing you. Met with courage, it builds strength.",work:"Hard tasks, crises and strong personalities may come up. Act decisively and stay disciplined.",money:"Not the day for risk. Protect what you have.",love:"Tension is possible. Choose calm over control.",health:"Stress builds up in the body. Train, stretch and sleep early.",dos:"Face the hard thing first, set boundaries, exercise.",donts:"React with anger, take reckless chances, or confront out of pride."},
+ off:{zh:"正官",en:"Direct Officer",head:"Structure, duty and recognition",lead:"Today's element shapes yours at the opposite polarity. This is fair authority: rules, reputation and responsibility. The day rewards doing things properly.",work:"Good for meetings with seniors, official paperwork, interviews and showing reliability.",money:"Conservative choices win. Pay what you owe and read the fine print.",love:"Commitment and respect matter today. A good day for serious talks.",health:"Mild strain from obligations. Keep things orderly and make time to relax.",dos:"Be punctual, follow process, ask for the formal approval.",donts:"Break rules, gossip, or dodge a responsibility."},
+ ires:{zh:"偏印",en:"Indirect Resource",head:"Intuition and unusual insight",lead:"Today's element feeds yours at the same polarity. Support comes in unusual forms: intuition, odd sources, solitary study. Your mind turns inward.",work:"Good for research, strategy, spiritual or technical study, and working alone.",money:"Fine for planning and poor for selling. Hold off on big purchases.",love:"You may want space. Explain that it's not about them.",health:"Overthinking can steal sleep. Write things down, meditate, take a walk.",dos:"Study something niche, trust a hunch, take quiet time.",donts:"Isolate completely, or let suspicion run unchecked."},
+ dres:{zh:"正印",en:"Direct Resource",head:"Support arrives",lead:"Today's element nourishes yours at the opposite polarity. This is the classic mentor energy: help, learning, rest and protection come to you.",work:"Ask for guidance, learn, get certified, consult elders or experts.",money:"Neutral. Support is more likely to come as help than as cash.",love:"Nurturing and kind. A good day for family and caring gestures.",health:"Restorative. Lean into recovery and good sleep.",dos:"Ask for help, learn, rest, thank a mentor.",donts:"Become passive, or wait for others to do everything."}};
+const FOCUS={work:["Work","Career"],money:["Wealth","Wealth"],love:["Love and people","Love"],health:["Health and energy","Health"]};
+const FKEYS=["work","money","love","health"];
+const ASK=["What would you do today if you trusted yourself fully?","Which small task, finished today, would lighten tomorrow?","Who deserves a word of thanks from you today?","What are you holding onto that you could set down?","Where can you be patient instead of right?","What does your body need from you this evening?","Which conversation have you been postponing?","What would make today feel well spent?","What can you simplify before the day ends?","Where can you give without keeping score?","What are you quietly proud of this week?","What is one thing you can learn before bed?"];
+const REL={same:"is your own animal (本命). Your traits are amplified, the good and the stubborn alike.",clash:"clashes (六沖). Expect a few disruptions or changes of plan, and stay flexible. Avoid major signings if you can.",harmony:"forms a Six Harmony (六合). Cooperation comes easily and people respond warmly. A good day to ask a favour.",trine:"is in the same Three Harmony group (三合). Allies and good timing are on your side.",none:"is neutral. No special clash or harmony."};
+const WEL={Fire:"Air",Air:"Fire",Earth:"Water",Water:"Earth"};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const fmtAge=a=>Math.floor(a)+(a%1>=.5?"½":"");
+const store={get(){try{return JSON.parse(localStorage.getItem("elemProfile")||"null")}catch(e){return null}},set(p){try{localStorage.setItem("elemProfile",JSON.stringify(p))}catch(e){}}};
+
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+{const yN=new Date().getFullYear();
+ $("pDay").innerHTML='<option value="">Day</option>'+Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join("");
+ $("pMonth").innerHTML='<option value="">Month</option>'+MON.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+ $("pYear").innerHTML='<option value="">Year</option>'+Array.from({length:yN-1919},(_,i)=>`<option>${yN-i}</option>`).join("");}
+/* Birthplace: free text -> longitude + UTC offset at the birth moment */
+function tzOffsetAt(zone,y,m,d,hh,mm){
+  const f=new Intl.DateTimeFormat("en-US",{timeZone:zone,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"});
+  const wall=t=>{const o={};for(const p of f.formatToParts(new Date(t)))o[p.type]=+p.value;return Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute)};
+  const local=Date.UTC(y,m-1,d,hh,mm);let off=(wall(local)-local)/36e5;off=(wall(local-off*36e5)-local+off*36e5)/36e5;return Math.round(off*4)/4;
+}
+async function resolvePlace(place,dob,time){
+  const[y,m,d]=dob.split("-").map(Number),[hh,mm]=(time||"12:00").split(":").map(Number);
+  try{
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
+    const q=place.split(",")[0].trim();
+    const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=en&format=json`,{signal:ctl.signal});clearTimeout(t);
+    const j=await r.json(),rs=(j.results||[]);
+    if(rs.length){
+      const rest=place.toLowerCase().split(",").slice(1).map(x=>x.trim()).filter(Boolean);
+      const hit=rs.find(x=>rest.some(w=>[x.country,x.admin1,x.country_code].filter(Boolean).some(v=>v.toLowerCase().startsWith(w))))||rs[0];
+      return{lon:+hit.longitude.toFixed(2),tz:tzOffsetAt(hit.timezone,y,m,d,hh,mm),loc:[hit.name,hit.admin1,hit.country].filter(Boolean).join(", "),zone:hit.timezone,src:"found"};
+    }
+  }catch(e){}
+  const key=place.toLowerCase().split(",")[0].trim();
+  const c=CITIES.find(c=>c[0].toLowerCase().split(",")[0].replace(/\s*\(.*\)/,"")===key)||CITIES.find(c=>c[0].toLowerCase().includes(key)&&key.length>3);
+  if(c)return{lon:c[1],tz:c[2],loc:c[0],src:"list"};
+  const tz=-new Date(y,m-1,d,hh,mm).getTimezoneOffset()/60;
+  return{lon:tz*15,tz,loc:place,src:"device"};
+}
+let profile=store.get(),chart=null,view=new Date(),day=null,summary="";
+
+/* ----- Onboarding dialog ----- */
+const dlg=$("onb");
+function openDlg(){
+  const p=profile||{};
+  $("pName").value=p.name||"";{const[a,b,c]=(p.dob||"--").split("-");$("pYear").value=a?String(+a):"";$("pMonth").value=b?String(+b):"";$("pDay").value=c?String(+c):""}$("pTime").value=p.time||"";$("pNoTime").checked=!!p.noTime;
+  $("pPlace").value=p.place||"";$("pLon").value=p.manual?p.lon:"";$("pTz").value=p.manual?p.tz:"";
+  document.querySelectorAll('input[name=pGender]').forEach(r=>r.checked=r.value===p.gender);
+  $("pFocus").value=p.focus||"none";$("pEmail").value=p.email||"";
+  $("pTime").disabled=$("pNoTime").checked;$("pCancel").hidden=!profile;$("pErr").textContent="";
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+  setTimeout(()=>$("pName").focus(),30);
+}
+$("pNoTime").addEventListener("change",e=>{$("pTime").disabled=e.target.checked});
+$("pCancel").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("cancel",e=>{if(!profile)e.preventDefault()});
+$("editBtn").addEventListener("click",openDlg);
+$("pf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const g=document.querySelector('input[name=pGender]:checked');
+  const Y=+$("pYear").value,M=+$("pMonth").value,D=+$("pDay").value;
+  const okDate=Y&&M&&D&&new Date(Y,M-1,D).getDate()===D&&new Date(Y,M-1,D)<=new Date();
+  const p={name:$("pName").value.trim(),dob:okDate?`${Y}-${pad(M)}-${pad(D)}`:"",time:$("pTime").value,noTime:$("pNoTime").checked,place:$("pPlace").value.trim(),gender:g?g.value:"",focus:$("pFocus").value,email:$("pEmail").value.trim()};
+  const mLon=$("pLon").value,mTz=$("pTz").value,manual=mLon!==""&&mTz!=="";
+  const err=!p.name?"Please enter your name.":!(Y&&M&&D)?"Please choose your day, month and year of birth.":!okDate?"That date doesn't exist. Please check the day and month.":(!p.noTime&&!p.time)?"Enter your birth time, or tick \"I don't know my birth time\".":!p.place&&!manual?"Please enter your place of birth.":!p.gender?"Please choose a gender so the luck cycles can be calculated.":"";
+  if(err){$("pErr").textContent=err;return}
+  const btn=$("pf").querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Finding your birthplace…";$("pErr").textContent="";
+  if(manual)Object.assign(p,{lon:+mLon,tz:+mTz,loc:p.place||"Custom location",src:"manual",manual:true});
+  else if(profile&&!profile.manual&&profile.place===p.place&&profile.dob===p.dob&&profile.time===p.time&&profile.lon!=null)Object.assign(p,{lon:profile.lon,tz:profile.tz,loc:profile.loc,zone:profile.zone,src:profile.src});
+  else Object.assign(p,await resolvePlace(p.place,p.dob,p.noTime?"":p.time));
+  btn.disabled=false;btn.textContent="Show my reading";
+  profile=p;store.set(p);dlg.close();render();
+});
+
+/* ----- Wheel ----- */
+function wheel(){
+  const s=$("wheel"),W=s.clientWidth,H=s.clientHeight;if(!W||!day||!chart)return;
+  const cx=W/2,cy=H/2+6,R=Math.min(W,H)/2-58,nr=Math.max(26,Math.min(42,R*.3));
+  const P=E.map((_,e)=>{const a=(-90+72*((e+4)%5))*Math.PI/180;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  const me=chart.dmE,to=day.tE,r=((to-me)%5+5)%5;
+  let svg=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--seal)"/></marker></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+  for(let e=0;e<5;e++){const a=P[e],b=P[(e+2)%5];svg+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>`}
+  const arrow=(f,t2,lbl)=>{const a=P[f],b=P[t2],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,x1=a[0]+ux*(nr+6),y1=a[1]+uy*(nr+6),x2=b[0]-ux*(nr+8),y2=b[1]-uy*(nr+8),qx=(x1+x2)/2,qy=(y1+y2)/2,vl=Math.hypot(qx-cx,qy-cy)||1,an=qx<cx-10?"start":qx>cx+10?"end":"middle",mx=qx+(an==="start"?12:an==="end"?-12:0),my=qy+(an==="middle"?(qy<cy?22:-12):5);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--seal)" stroke-width="4" marker-end="url(#ah)"/><text x="${mx}" y="${my}" text-anchor="${an}" font-size="14" font-weight="600" fill="var(--seal)">${lbl}</text>`};
+  svg+=r===1?arrow(me,to,"you feed today"):r===2?arrow(me,to,"you control today"):r===3?arrow(to,me,"today controls you"):r===4?arrow(to,me,"today feeds you"):"";
+  E.forEach((el,e)=>{const[x,y]=P[e],T=e===to,M=e===me,F=chart.fav.includes(e);
+    svg+=`<circle cx="${x}" cy="${y}" r="${nr}" fill="${T||M?el.c:"var(--bg)"}" stroke="${el.c}" stroke-width="3"/>`;
+    if(M)svg+=`<circle cx="${x}" cy="${y}" r="${nr+6}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="${T?"5 4":"0"}"/>`;
+    svg+=`<text x="${x}" y="${y+nr*.22}" text-anchor="middle" font-size="${nr*.72}" font-family="Shippori Mincho B1,serif" fill="${T||M?"#fff":el.c}" stroke="none">${el.h}</text>`;
+    const tag=T&&M?"today · you":T?"today":M?"you":"";const ly=y>cy?y+nr+20:y-nr-10;
+    svg+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="${tag?600:400}">${el.n}${F?" ✓":""}${tag?" ("+tag+")":""}</text>`});
+  s.innerHTML=svg;
+}
+const ro=new ResizeObserver(wheel);ro.observe($("fig"));
+
+/* ----- Render ----- */
+function render(){
+  if(!profile){openDlg();return}
+  chart=buildChart(profile);
+  const y=view.getFullYear(),m=view.getMonth()+1,d=view.getDate();
+  day=readDay(chart,y,m,d);
+  const g=GOD[day.key],ch=chart,name=profile.name;
+  const isToday=iso(view)===iso(new Date());
+  const when=isToday?"today":"on this day";
+  $("dateline").textContent=view.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(isToday?" · today":"");
+  $("title").textContent=`${name}, your ${E[ch.dmE].n} meets ${E[day.tE].n} ${when}`;
+  $("sealChars").textContent=S[day.ts][0]+B[day.tb][0];
+  $("pillarName").textContent=`${day.ts%2?"Yin":"Yang"} ${E[day.tE].n} over the ${B[day.tb][1]}`;
+  $("pillarDesc").textContent=`${E[day.tE].n} brings ${E[day.tE].trait}.`;
+  // score
+  const stars=v=>`<span class="stars" aria-label="${(Math.round(v/10)/2)} of 5 stars"><i style="width:${Math.round(v/10)*10}%"></i></span>`;
+  const label=v=>v>=88?"Excellent":v>=75?"Good":v>=62?"Fair":v>=48?"Mixed":"Challenging";
+  $("glanceLbl").textContent=isToday?"Today at a glance":`${fmtShort(view)} at a glance`;
+  $("scoreNum").innerHTML=`${day.sc}<small>/100</small>`;
+  $("ovStars").outerHTML=`<span class="stars big" id="ovStars" aria-label="${Math.round(day.sc/10)/2} of 5 stars"><i style="width:${Math.round(day.sc/10)*10}%"></i></span>`;
+  $("ovLabel").textContent=`${label(day.sc)} luck`;
+  const LkG=E[day.le],AvG=E[ch.strong?((ch.dmE+4)%5):((ch.dmE+3)%5)];
+  $("glance").innerHTML=`<div><small>Lucky colour</small><span><i class="sw" style="background:${LkG.hex}"></i>${LkG.col}</span></div><div><small>Avoid colour</small><span><i class="sw" style="background:${AvG.hex}"></i>${AvG.col}</span></div><div><small>Moon</small><span>${moonIcon(day.mn.f,18)}${esc(day.mn.name)}</span></div>`;
+  $("officer").className="officer "+day.off[2];$("officer").innerHTML=`<span class="han">${day.off[0]}</span><p><b>${esc(day.off[1])} day</b> (${day.off[2]==="good"?"auspicious":day.off[2]==="bad"?"inauspicious":"neutral"}). ${esc(day.off[3])}</p>`;
+  const li=a=>a.map(([t,k])=>`<li>${esc(t)}${k===1?"<em>for you</em>":k===2?"<em>moon</em>":""}</li>`).join("");
+  $("yiList").innerHTML=li(day.yi);$("jiList").innerHTML=li(day.ji);
+  const order=profile.focus&&profile.focus!=="none"?[profile.focus,...FKEYS.filter(k=>k!==profile.focus)]:FKEYS;
+  $("areaRows").innerHTML=order.map(k=>{const v=day.areas[FKEYS.indexOf(k)];return`<div class="row${k===profile.focus?" focus":""}"><span>${FOCUS[k][1]}</span>${stars(v)}<span>${v}</span></div>`}).join("");
+  // reading
+  $("head").textContent=g.head;
+  $("god").textContent=`${g.zh} ${g.en} day`;
+  $("lead").textContent=g.lead;
+  const OFFW={good:"The almanac backs bold moves today.",neutral:"Stick to the plan rather than reinventing it.",bad:"Hold big moves for a better day this week."};
+  const xtra={work:OFFW[day.off[2]],money:day.yi.some(x=>/payment|debts|assets|finances|Saving/i.test(x[0]))?"The almanac also favours money matters today.":day.ji.some(x=>/Lending|purchases|Impulse|Gambling|quick/i.test(x[0]))?"Keep your wallet closed to anything unplanned.":"",love:MLOVE[day.mn.name],health:MHEALTH[day.mn.name]};
+  $("areas").innerHTML=order.map(k=>`<div class="${k===profile.focus?"focus":""}"><h3>${k===profile.focus?"Your focus: ":""}${FOCUS[k][0]}</h3><p>${esc(g[k])} ${esc(xtra[k])}</p></div>`).join("");
+  const tA=B[day.tb][1];
+  $("rel").hidden=day.rY==="none"&&day.rD==="none";
+  $("rel").innerHTML=`<p><b>Animal check.</b> Against your ${esc(B[ch.yb][1])} birth year, today's ${esc(tA)} ${esc(REL[day.rY])}${day.rD!=="none"&&ch.db!==ch.yb?` Against your ${esc(B[ch.db][1])} day branch, it ${esc(REL[day.rD])}`:""}</p>`;
+  // luck cycle
+  if(ch.luck){const L=ch.luck,c=L.cur;
+    $("cycle").innerHTML=c?`<p><b>Your 10-year luck cycle.</b> Since about age ${fmtAge(c.from)} you've been in a ${esc(S[c.s][1])} ${esc(B[c.b][1])} period (${S[c.s][0]}${B[c.b][0]}), coloured by ${esc(E[c.s>>1].n)}. That's ${ch.fav.includes(c.s>>1)?"an element your chart welcomes, a supportive backdrop":"not your chart's favourite element, so steady effort matters more"} until about age ${fmtAge(c.to)}. Your cycles run ${L.fwd?"forward":"backward"} and change every 10 years.</p>`:`<p><b>Your 10-year luck cycle.</b> Your first luck period begins at about age ${fmtAge(L.start)}.</p>`;
+  }else $("cycle").innerHTML=`<p><b>Your 10-year luck cycle.</b> Add a gender in your profile to see it.</p>`;
+  // western
+  const ws=ch.ws,sun=day.sun,rel=ws[3]===sun[3]?"the same element as your sign, a season that feels like home":WEL[ws[3]]===sun[3]?"a compatible element, so momentum comes easily":"a contrasting element, which pushes you to stretch";
+  $("west").innerHTML=`<p><b>Western sign.</b> You're a ${esc(ws[2])} (${esc(ws[3])}): ${esc(ws[4])}. The Sun is now in ${esc(sun[2])} (${esc(sun[3])}), ${rel}.</p>`;
+  // luck chips
+  const Lk=E[day.le];
+  $("ask").textContent=ASK[(day.ti+cyc0(ch))%ASK.length];
+  // chart strip
+  const cols=[["Hour","h"],["Day","d"],["Month","m"],["Year","y"]];
+  $("chart").innerHTML=cols.map(([l,k])=>{const p=ch.P[k];return`<div class="${k==="d"?"dm":""}"><small>${l}</small>${p?`<span class="han">${S[p[0]][0]}<br>${B[p[1]][0]}</span><small>${E[p[0]>>1].n} · ${B[p[1]][1]}</small>`:`<span class="han">?</span><small>time unknown</small>`}</div>`}).join("");
+  const tzs=v=>`UTC${v>=0?"+":"−"}${Math.floor(Math.abs(v))}${Math.abs(v)%1?":"+pad(Math.round(Math.abs(v)%1*60)):""}`;
+  $("me").innerHTML=`<div class="chip" style="grid-column:1/-1"><small>Birthplace used${profile.src==="device"?" (not found, so this uses your device's time zone)":""}</small><span>${esc(profile.loc||profile.place||"")} · ${tzs(+profile.tz)} · ${Math.abs(+profile.lon).toFixed(1)}°${+profile.lon>=0?"E":"W"}</span></div><div class="chip"><small>Day Master (you)</small><span>${S[ch.dm][0]} ${ch.dm%2?"Yin":"Yang"} ${E[ch.dmE].n}, ${ch.strong?"strong":"gentle"}</span></div><div class="chip"><small>Helpful elements</small><span>${ch.fav.map(e=>E[e].n).join(", ")}</span></div><div class="chip"><small>Thai birth-day colour</small><span><i class="sw" style="background:${THAI[ch.wk][2]}"></i>${THAI[ch.wk][0]}, ${THAI[ch.wk][1]}</span></div>`;
+  if(!$("shareEmail").value)$("shareEmail").value=profile.email||"";
+  ex=dayExtras(chart,y,m,d,new Date(y,m-1,d).getTimezoneOffset(),profile.name);
+  summary=buildSummary(g,order);
+  wheel();
+  renderDaily();
+}
+const cyc0=ch=>ch.P.d[0]*12+ch.P.d[1];
+
+function buildSummary(g,order){
+  const ch=chart,Lk=E[day.le];
+  const date=view.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const lines=[
+    `Daily Element Horoscope for ${profile.name}`,date,"",
+    `Day pillar: ${S[day.ts][0]}${B[day.tb][0]} ${S[day.ts][1]} ${B[day.tb][1]} (${day.ts%2?"Yin":"Yang"} ${E[day.tE].n}, ${B[day.tb][1]})`,
+    `Your Day Master: ${S[ch.dm][1]} ${E[ch.dmE].n}`,
+    `Luck score: ${day.sc}/100 (${order.map(k=>FOCUS[k][1]+" "+day.areas[FKEYS.indexOf(k)]).join(", ")})`,"",
+    `Overall: ${day.sc>=88?"Excellent":day.sc>=75?"Good":day.sc>=62?"Fair":day.sc>=48?"Mixed":"Challenging"} · Lucky colour ${Lk.col} · Moon: ${day.mn.name}`,
+    `${day.off[1]} day (${day.off[0]}). Auspicious: ${day.yi.map(x=>x[0]).join(", ")}`,
+    `Avoid: ${day.ji.map(x=>x[0]).join(", ")}`,
+    `Today's card: No. ${ex.no} of 60, "The ${ex.stemImg[0]} over the ${ex.brImg[0]}". Word of the day: ${ex.word}`,
+    ...ex.special.map(x=>`${x[0]}: ${x[1]}`),"",
+    `${g.head}: your ${g.en} day`,g.lead,"",
+    ...order.map(k=>`${FOCUS[k][0]}: ${g[k]}`),"",
+    `Lucky: ${Lk.n} element, ${Lk.col}, ${Lk.dir}, numbers ${Lk.num}`,
+    `Wear ${Lk.col.toLowerCase()} · Face ${Lk.dir} · Eat: ${FOOD[day.le].toLowerCase()}`,
+    `Good hours: ${day.good.map(h=>HOURS[h]).join(", ")}`+(day.bad.length?` · Careful: ${day.bad.map(h=>HOURS[h]).join(", ")}`:""),"",
+    `Reflect: ${$("ask").textContent}`];
+  return lines.join("\n");
+}
+
+/* ----- Daily layer: card, sky, guide, week, check-in, streak ----- */
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DARK=["#1f6b39","#b0321c","#7f5a12","#4b525c","#1b3f7a"];
+const FOOD=["Leafy greens, sprouts, and something a little sour like lime","Something warm and slightly bitter: tea, tomatoes, a little chilli","Grounding, gently sweet foods: pumpkin, sweet potato, rice, corn","Clean, pungent flavours: ginger, garlic, radish, pear","Soups, seaweed, black beans or fish"];
+const RITUAL=["Stretch for five minutes, or water a plant and set one growth goal.","Get ten minutes of sunlight, or light a candle while you plan the day.","Tidy one surface and eat one meal slowly, without your phone.","Clear one drawer or inbox folder and make one decision you've been avoiding.","Drink a glass of water slowly, then take a short, quiet walk."];
+const MLOVE={"New Moon":"A fresh start in a relationship is possible.","Waxing Crescent":"Small gestures land well.","First Quarter":"Talk through friction instead of avoiding it.","Waxing Gibbous":"Plan something together.","Full Moon":"Feelings are louder than usual. Lead with warmth.","Waning Gibbous":"Share a memory or some gratitude.","Last Quarter":"Let an old grievance go.","Waning Crescent":"Quiet time together beats a big night out."};
+const MHEALTH={"New Moon":"Begin a habit gently.","Waxing Crescent":"Add one healthy thing rather than cutting three.","First Quarter":"Watch for strain and stretch more.","Waxing Gibbous":"Good energy for a harder workout.","Full Moon":"Sleep may be lighter. Wind down early.","Waning Gibbous":"Moderate exercise suits today.","Last Quarter":"Detox from screens for an hour.","Waning Crescent":"Rest is the productive choice tonight."};
+const RATES=["Rough","Meh","Okay","Good","Great"];
+let ex=null;
+const todayIso=()=>iso(new Date());
+const fmtShort=dt=>dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+function wrap(t,n){const w=t.split(" "),o=[];let l="";for(const x of w){if((l+" "+x).trim().length>n){o.push(l.trim());l=x}else l+=" "+x}if(l.trim())o.push(l.trim());return o}
+function cardSVG(){
+  const c=DARK[day.tE],t1=`The ${ex.stemImg[0]}`,t2=`over the ${ex.brImg[0]}`;
+  const msg=wrap(`${ex.stemImg[1]} ${ex.brImg[1]}`,30);
+  const dt=view.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const f='font-family="IBM Plex Sans,Helvetica,Arial,sans-serif"',fs='font-family="Shippori Mincho B1,Songti SC,serif"';
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 460" width="300" height="460"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14101a"/></linearGradient></defs><rect width="300" height="460" rx="16" fill="url(#cg)"/><rect x="10" y="10" width="280" height="440" rx="10" fill="none" stroke="rgba(255,255,255,.35)"/>
+<text x="150" y="38" text-anchor="middle" ${f} font-size="11" fill="rgba(255,255,255,.8)" letter-spacing="1">No. ${ex.no} of 60 · ${esc(dt)}</text>
+<text x="150" y="128" text-anchor="middle" ${fs} font-size="78" font-weight="800" fill="#fff">${S[day.ts][0]}${B[day.tb][0]}</text>
+<text x="150" y="170" text-anchor="middle" ${fs} font-size="21" font-weight="800" fill="#fff">${esc(t1)}</text>
+<text x="150" y="196" text-anchor="middle" ${fs} font-size="21" font-weight="800" fill="#fff">${esc(t2)}</text>
+<line x1="110" y1="218" x2="190" y2="218" stroke="rgba(255,255,255,.5)"/>
+<text x="150" y="252" text-anchor="middle" ${f} font-size="11" fill="rgba(255,255,255,.75)">Word of the day</text>
+<text x="150" y="282" text-anchor="middle" ${fs} font-size="28" font-weight="800" fill="#fff">${esc(ex.word)}</text>
+${msg.map((l,i)=>`<text x="150" y="${322+i*20}" text-anchor="middle" ${f} font-size="13.5" fill="#fff">${esc(l)}</text>`).join("")}
+<text x="150" y="430" text-anchor="middle" ${f} font-size="12" fill="rgba(255,255,255,.85)">For ${esc(profile.name)} · ${E[chart.dmE].n} Day Master · Luck ${day.sc}</text></svg>`;
+}
+function renderCard(){
+  const vi=iso(view),ti=todayIso(),cards=LS.get("elemCards",{}),el=$("card");
+  const drawn=!!cards[vi],isT=vi===ti,fut=vi>ti;
+  $("cardFront").innerHTML=drawn||isT?cardSVG():"";
+  el.classList.toggle("locked",!isT&&!drawn);
+  el.classList.toggle("open",drawn);
+  $("cardBack").innerHTML=fut?`<div><span class="han">${S[day.ts][0]}${B[day.tb][0]}</span><p>Locked</p><small>Opens on ${esc(fmtShort(view))}</small></div>`:isT?`<div><span class="han">五行</span><p>Tap to draw today's card</p><small>Card No. ${ex.no} of 60 · only today</small></div>`:`<div><span class="han">${S[day.ts][0]}${B[day.tb][0]}</span><p>Not drawn</p><small>This card was available on ${esc(fmtShort(view))} only</small></div>`;
+  el.setAttribute("aria-label",drawn?"Today's card":isT?"Draw today's card":"Card unavailable");
+  $("saveCard").hidden=!drawn;
+  const n=new Set(Object.values(cards)).size;
+  $("cardNote").textContent=drawn?"":isT?"Each day has its own card. Draw it today to add it to your collection.":"";
+}
+$("card").addEventListener("click",()=>{
+  const vi=iso(view);if(vi!==todayIso())return;
+  const cards=LS.get("elemCards",{});if(cards[vi])return;
+  cards[vi]=day.ti;LS.set("elemCards",cards);renderCard();renderPills();
+});
+$("saveCard").addEventListener("click",()=>{
+  const svg=cardSVG(),img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  img.onload=()=>{const cv=document.createElement("canvas");cv.width=900;cv.height=1380;const cx=cv.getContext("2d");cx.drawImage(img,0,0,900,1380);URL.revokeObjectURL(url);
+    cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`element-card-${iso(view)}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},"image/png")};
+  img.src=url;
+});
+let mcN=0;function moonIcon(f,sz=32){const r=13,off=2*r*(f<.5?f*2:(f-1)*2),id="mc"+(mcN++);return`<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="16" cy="16" r="${r}"/></clipPath></defs><circle cx="16" cy="16" r="${r}" fill="#f2d98a"/><circle cx="${16+off}" cy="16" r="${r}" fill="#3a3445" clip-path="url(#${id})"/><circle cx="16" cy="16" r="${r}" fill="none" stroke="var(--line)"/></svg>`}
+function renderSky(){
+  $("alerts").innerHTML=ex.special.map(s=>`<div class="alert"><p><b>${esc(s[0])}.</b> ${esc(s[1])}</p></div>`).join("");
+  return;$("sky").innerHTML=`<div class="chip">${moonIcon(ex.moon.f)}<div><small>Moon</small><span>${esc(ex.moon.name)}</span><small>${esc(ex.moon.tip)}</small></div></div>
+  <div class="chip"><span class="han" style="font-size:28px;color:var(--seal)">${ex.cur[0]}</span><div><small>Solar term</small><span>${esc(ex.cur[1])}</span><small>${esc(ex.next[1])} ${ex.toNext<=1?"tomorrow":`in ${ex.toNext} days`}</small></div></div>`;
+}
+function renderGuide(){
+  const Lk=E[day.le],avoid=E[chart.strong?mod2(chart.dmE+4):mod2(chart.dmE+3)];
+  const ally=mod2x(1-day.tb),tri=[mod2x(day.tb+4),mod2x(day.tb+8)],clash=mod2x(day.tb+6);
+  const best=day.good[0];
+  const CARRY=["Something wooden, or a small plant on your desk","Something red, or a warm drink in a favourite cup","A ceramic or stone object, like a pebble or a mug from home","A watch, a coin or metal jewellery","A water bottle, or something black or deep blue"];
+  const careful=day.bad.length?` Avoid ${HOURS[day.bad[0]]} for anything delicate.`:"";
+  const items=[["Carry",CARRY[day.le]+"."],["Eat",FOOD[day.le]+"."],["Face",`${Lk.dir} when you sit down to focus or make a call.`],["Best time",`${HOURS[best]} (${B[best][1]} hour) for your most important task.${careful}`],["Two-minute ritual",RITUAL[day.le]],["Lucky numbers",`${Lk.num}. Use them for a table number, a time or a price you set.`],["Good company",`People born in the Year of the ${B[ally][1]}, ${B[tri[0]][1]} or ${B[tri[1]][1]} are easy allies today.`],["Give space to",`Year of the ${B[clash][1]} people. Friction is more likely today, so stay patient.`]];
+  $("guide").innerHTML=items.map(([h,p])=>`<div><small>${h}</small><p>${esc(p)}</p></div>`).join("");
+}
+const mod2=e=>((e%5)+5)%5,mod2x=b=>((b%12)+12)%12;
+const scCol=v=>v>=88?"#2fbf71":v>=75?"#9ad14b":v>=62?"#f2c14e":v>=48?"#f28c38":"#e5484d";
+const winDay=i=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+i)};
+function renderWeek(){
+  const rows=[];for(let i=-3;i<=3;i++){const dt=winDay(i);rows.push({i,dt,r:readDay(chart,dt.getFullYear(),dt.getMonth()+1,dt.getDate())})}
+  const vi=iso(view);
+  $("strip").innerHTML=rows.map(({i,dt,r})=>`<button class="dy${iso(dt)===vi?" sel":""}${i===0?" today":""}" type="button" data-d="${iso(dt)}" aria-label="${esc(fmtShort(dt))}, luck ${r.sc}" aria-current="${iso(dt)===vi?"date":"false"}"><small>${i===0?"Today":esc(dt.toLocaleDateString("en-GB",{weekday:"short"}))}</small><b>${dt.getDate()}</b><span class="ring" style="--c:${scCol(r.sc)};--v:${r.sc}"><span>${r.sc}</span></span><span class="han">${S[r.ts][0]}${B[r.tb][0]}</span></button>`).join("");
+  const fut=rows.filter(x=>x.i>0),bd=fut.reduce((a,b)=>b.r.sc>a.r.sc?b:a),tm=rows[4];
+  if($("tease"))$("tease").innerHTML=`<p><b>Tomorrow: ${esc(GOD[tm.r.key].head)}</b> (${tm.r.sc}/100, ${esc(tm.r.off[1])} day). The card, guide and check-in unlock when the day arrives. Of the next three days, <b>${esc(fmtShort(bd.dt))}</b> looks strongest at ${bd.r.sc}.</p>`;
+}
+$("strip").addEventListener("click",e=>{const b=e.target.closest(".dy");if(!b)return;const[a,m,d]=b.dataset.d.split("-").map(Number);view=new Date(a,m-1,d);render()});
+function drawSky(){
+  const s=$("skybg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let o="";for(let i=0;i<Math.round(W*H/2600);i++){const x=rnd()*W,y=rnd()*H,r=rnd()<.08?1.6:rnd()*.9+.3;o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`}
+  const cx=W>860?W*.62:W*.85,cy=H*.32,R=Math.min(Math.max(W,H)*.42,520);
+  let w=`<g class="wheelspin" style="--o:${cx}px ${cy}px" opacity=".15" fill="none" stroke="#fff">`;
+  [1,.86,.62,.4].forEach(k=>w+=`<circle cx="${cx}" cy="${cy}" r="${R*k}" stroke-width="${k===1?1.2:.8}"/>`);
+  for(let i=0;i<12;i++){const a=(i*30-90)*Math.PI/180,a2=((i+.5)*30-90)*Math.PI/180;
+    w+=`<line x1="${cx+R*.62*Math.cos(a)}" y1="${cy+R*.62*Math.sin(a)}" x2="${cx+R*Math.cos(a)}" y2="${cy+R*Math.sin(a)}" stroke-width=".8"/>`;
+    w+=`<text x="${cx+R*.93*Math.cos(a2)}" y="${cy+R*.93*Math.sin(a2)+6}" text-anchor="middle" font-size="${Math.max(14,R*.06)}" fill="#fff" stroke="none" font-family="Shippori Mincho B1,serif">${B[i][0]}</text>`;
+    w+=`<text x="${cx+R*.74*Math.cos(a2)}" y="${cy+R*.74*Math.sin(a2)+4}" text-anchor="middle" font-size="${Math.max(10,R*.028)}" fill="#fff" stroke="none" letter-spacing="1">${B[i][1].toUpperCase()}</text>`}
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180;w+=`<line x1="${cx+R*Math.cos(a)}" y1="${cy+R*Math.sin(a)}" x2="${cx+R*.97*Math.cos(a)}" y2="${cy+R*.97*Math.sin(a)}" stroke-width=".6"/>`}
+  ["木","火","土","金","水"].forEach((h,i)=>{const a=(-90+72*i)*Math.PI/180;w+=`<text x="${cx+R*.22*Math.cos(a)}" y="${cy+R*.22*Math.sin(a)+8}" text-anchor="middle" font-size="${Math.max(16,R*.07)}" fill="#fff" stroke="none" font-family="Shippori Mincho B1,serif">${h}</text>`});
+  w+=`</g>`;
+  const cons=[[[.08,.18],[.13,.12],[.19,.16],[.24,.09],[.29,.14]],[[.05,.78],[.11,.7],[.17,.74],[.15,.86]],[[.42,.08],[.47,.15],[.53,.11]]];
+  let c="";cons.forEach(p=>{c+=`<polyline points="${p.map(([x,y])=>`${x*W},${y*H}`).join(" ")}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1"/>`+p.map(([x,y])=>`<circle cx="${x*W}" cy="${y*H}" r="2" fill="#fff" opacity=".8"/>`).join("")});
+  s.innerHTML=o+c+w;
+}
+const roSky=new ResizeObserver(drawSky);roSky.observe($("skybg"));
+let rateSel=0;
+function renderCheckin(){
+  const vi=iso(view),ci=LS.get("elemCheckins",{}),fut=vi>todayIso(),cur=ci[vi];
+  rateSel=cur?cur.r:0;
+  $("ciSub").textContent=fut?"Check-ins open on the day itself.":"How did the day really go? Your ratings show how well the readings match your life.";
+  $("rate").innerHTML=RATES.map((r,i)=>`<button class="btn" type="button" data-r="${i+1}" aria-pressed="${rateSel===i+1}" ${fut?"disabled":""}>${r}</button>`).join("");
+  $("ciNote").value=cur?cur.n:"";$("ciNote").disabled=fut;$("ciSave").disabled=fut;$("ciStatus").textContent=cur?"Saved. You can update it any time today.":"";
+  const ent=Object.entries(ci).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7);
+  $("hist").innerHTML=ent.length?`<thead><tr><th>Date</th><th>Day</th><th class="n">Reading</th><th>You said</th></tr></thead><tbody>${ent.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="han">${esc(v.p||"")}</td><td class="n">${esc(v.s??"")}</td><td>${esc(RATES[v.r-1]||"")}</td></tr>`).join("")}</tbody>`:"";
+  const all=Object.values(ci).filter(v=>v.s!=null&&v.r);
+  if(all.length>=3){const d=all.reduce((a,v)=>a+Math.abs(v.s/20-v.r),0)/all.length;$("match").textContent=`Over ${all.length} check-ins, the readings were within about ${d.toFixed(1)} steps of how your day actually went.`}else $("match").textContent=all.length?`${3-all.length} more check-in${3-all.length>1?"s":""} until you'll see how well the readings match you.`:"";
+}
+$("rate").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;rateSel=+b.dataset.r;$("rate").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("ciSave").addEventListener("click",()=>{if(!rateSel){$("ciStatus").textContent="Pick how the day went first.";return}const ci=LS.get("elemCheckins",{});ci[iso(view)]={r:rateSel,n:$("ciNote").value.trim(),s:day.sc,p:S[day.ts][0]+B[day.tb][0]};LS.set("elemCheckins",ci);renderCheckin();$("ciStatus").textContent="Saved. See you tomorrow."});
+function streakCount(){const v=new Set(LS.get("elemVisits",[]));let n=0,d=new Date();while(v.has(iso(d))){n++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)}return n}
+function renderPills(){const s=streakCount(),c=new Set(Object.values(LS.get("elemCards",{}))).size;$("streak").innerHTML=`<b>${s}</b>-day streak`;$("collected").innerHTML=`<b>${c}</b>/60 cards`}
+(function visit(){const v=LS.get("elemVisits",[]),t=todayIso();if(!v.includes(t)){v.push(t);LS.set("elemVisits",v.slice(-400))}})();
+$("gcalBtn").addEventListener("click",()=>{
+  const[h,mi]=($("remTime").value||"07:30").split(":"),t=new Date(),ds=`${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}`,url=location.href.split("#")[0];
+  const e=new Date(t.getFullYear(),t.getMonth(),t.getDate(),+h,+mi+5),de=`${e.getFullYear()}${pad(e.getMonth()+1)}${pad(e.getDate())}T${pad(e.getHours())}${pad(e.getMinutes())}00`;
+  let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(x){}
+  const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Your daily element reading")}&dates=${ds}T${h}${mi}00/${de}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}&details=${encodeURIComponent("Draw today's card and check your guide: "+url)}${tz?"&ctz="+encodeURIComponent(tz):""}`;
+  window.open(g,"_blank","noopener")||(location.href=g);
+});
+$("remBtn").addEventListener("click",()=>{
+  const[h,mi]=($("remTime").value||"07:30").split(":"),t=new Date(),ds=`${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}`,url=location.href.split("#")[0];
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daily Element Horoscope//EN","BEGIN:VEVENT",`UID:elem-${Date.now()}@horoscope`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").split(".")[0]}Z`,`DTSTART:${ds}T${h}${mi}00`,"DURATION:PT5M","RRULE:FREQ=DAILY","SUMMARY:Your daily element reading",`DESCRIPTION:Draw today's card and check your guide: ${url}`,`URL:${url}`,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Your daily element reading","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="daily-element-reminder.ics";document.body.appendChild(a);a.click();a.remove();
+});
+function renderGone(){
+  const vi=iso(view),t=todayIso(),isT=vi===t,fut=vi>t,g=$("gone");
+  document.querySelectorAll(".today-only").forEach(e=>e.hidden=!isT);
+  $("areaRows").hidden=fut;$("glance").hidden=fut;$("count").hidden=!isT;
+  g.hidden=isT;if(isT)return;
+  const back=`<button class="btn pri" type="button" data-today>Back to today</button>`;
+  if(fut){
+    const n=Math.round((new Date(view.getFullYear(),view.getMonth(),view.getDate())-new Date(new Date().toDateString()))/864e5);
+    $("title").textContent=`${profile.name}, ${fmtShort(view)} is still ahead`;
+    g.innerHTML=`<div class="gonebox fut"><span class="han big">${S[day.ts][0]}${B[day.tb][0]}</span><div><h2>Not yet</h2><p>This day unlocks in ${n} day${n>1?"s":""}, at midnight. For now you can see its overall score. Its card, guide, auspicious list and full reading appear only on the day itself.</p><p class="hint">Early hint: it's ${day.off[2]==="good"?"an auspicious":day.off[2]==="bad"?"an inauspicious":"a neutral"} day in the almanac.</p>${back}</div></div>`;
+  }else{
+    const ci=LS.get("elemCheckins",{})[vi],drawn=LS.get("elemCards",{})[vi]!=null;
+    $("title").textContent=`${profile.name}, ${fmtShort(view)} has passed`;
+    g.innerHTML=`<div class="gonebox">${drawn?`<div class="mini">${cardSVG()}</div>`:`<span class="han big dim">${S[day.ts][0]}${B[day.tb][0]}</span>`}<div><h2>This day has gone</h2><p>It was ${day.off[2]==="good"?"an auspicious":day.off[2]==="bad"?"an inauspicious":"a neutral"} ${esc(day.off[1])} day, scoring ${day.sc}. Its full reading was only open on the day.</p>${drawn?"<p>You collected its card.</p>":"<p>You didn't draw its card. It returns in the 60-day cycle.</p>"}${ci?`<p>You said it was <b>${esc(RATES[ci.r-1])}</b>${ci.n?`: "${esc(ci.n)}"`:"."}</p>`:`<p>You didn't check in. How did it actually go?</p><div class="rate">${RATES.map((r,i)=>`<button class="btn" type="button" data-late="${i+1}">${r}</button>`).join("")}</div>`}${back}</div></div>`;
+  }
+}
+$("gone").addEventListener("click",e=>{
+  if(e.target.closest("[data-today]")){view=new Date();render();return}
+  const b=e.target.closest("[data-late]");if(!b)return;
+  const ci=LS.get("elemCheckins",{});ci[iso(view)]={r:+b.dataset.late,n:"",s:day.sc,p:S[day.ts][0]+B[day.tb][0]};LS.set("elemCheckins",ci);render();
+});
+function tick(){
+  const now=new Date(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),ms=end-now,h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);
+  if(lastDay&&lastDay!==todayIso()){const wasToday=iso(view)===lastDay;lastDay=todayIso();if(wasToday)view=new Date();render();return}
+  lastDay=todayIso();
+  $("count").innerHTML=`<i></i>Today's reading disappears in <b>${h}h ${pad(m)}m</b>`;
+}
+let lastDay=null;setInterval(tick,30000);
+$("chartBtn").addEventListener("click",()=>$("chartDlg").showModal());
+$("chartClose").addEventListener("click",()=>$("chartDlg").close());
+function renderDaily(){renderCard();renderSky();renderGuide();renderWeek();renderCheckin();renderPills();renderGone();tick()}
+
+/* ----- Day navigation ----- */
+const clampView=()=>{const a=winDay(-3),b=winDay(3);if(iso(view)<iso(a))view=a;if(iso(view)>iso(b))view=b};
+const shift=n=>{view=new Date(view.getFullYear(),view.getMonth(),view.getDate()+n);clampView();render()};
+document.addEventListener("keydown",e=>{if(dlg.open||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowLeft")shift(-1);if(e.key==="ArrowRight")shift(1)});
+
+/* ----- Sharing ----- */
+const status=t=>{$("shareStatus").textContent=t};
+$("copyBtn").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(summary);status("Summary copied. Paste it anywhere.")}
+  catch(e){const ta=document.createElement("textarea");ta.value=summary;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();status(ok?"Summary copied.":"Couldn't copy automatically. Please try again.")}
+});
+$("mailBtn").addEventListener("click",()=>{
+  const to=$("shareEmail").value.trim(),subj=`Your daily element horoscope: ${view.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`;
+  location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(summary)}`;
+  status("Opening your mail app. If nothing happens, use Copy summary instead.");
+});
+if(navigator.share){$("shareBtn").hidden=false;$("shareBtn").addEventListener("click",()=>navigator.share({title:"Daily Element Horoscope",text:summary}).catch(()=>{}))}
+const ejsOn=EMAILJS.publicKey&&EMAILJS.serviceId&&EMAILJS.templateId;
+let ejsReady=null;
+if(ejsOn){
+  $("sendBtn").hidden=false;
+  ejsReady=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js";sc.onload=()=>{window.emailjs.init({publicKey:EMAILJS.publicKey});res()};sc.onerror=rej;document.head.appendChild(sc)});
+  $("sendBtn").addEventListener("click",async()=>{
+    const to=$("shareEmail").value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){status("Please enter a valid email address.");return}
+    $("sendBtn").disabled=true;status("Sending…");
+    try{await ejsReady;await window.emailjs.send(EMAILJS.serviceId,EMAILJS.templateId,{to_email:to,to_name:profile.name,subject:`Your daily element horoscope: ${iso(view)}`,message:summary});status(`Sent to ${to}.`)}
+    catch(e){status("Sending failed. Check the EmailJS settings, or use Open in mail app.")}
+    finally{$("sendBtn").disabled=false}
+  });
+}
+
+render();
+}
+</script>
+</body>
+</html>
