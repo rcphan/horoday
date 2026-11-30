@@ -206,6 +206,8 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 .foot{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 @media(max-width:600px){.gonebox{grid-template-columns:minmax(0,1fr)}.gonebox .big{writing-mode:horizontal-tb}.guide{grid-template-columns:minmax(0,1fr)!important}}
 .sec{font-size:24px;margin:0 0 12px}
+.glance .fit{color:#bff3d4;margin-top:2px}
+.tk{display:grid;gap:3px}.tk span{display:flex;align-items:center;gap:6px}.tk .sw{margin:0;flex:none}
 fieldset.dob{border:0;margin:0;padding:0;min-width:0}
 fieldset.dob legend{font-size:14px;color:var(--mute);padding:0;margin-bottom:4px}
 .dobsel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1fr);gap:6px}
@@ -306,8 +308,8 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
 <div class="band"><div class="wrap">
   <section class="yiji today-only" aria-label="Auspicious and avoid">
     <div class="officer" id="officer"></div>
-    <div class="yj yes"><h3><span class="han">宜</span> Auspicious today</h3><ul id="yiList"></ul></div>
-    <div class="yj no"><h3><span class="han">忌</span> Avoid today</h3><ul id="jiList"></ul></div>
+    <div class="yj yes"><h3><span class="han">宜</span> <span id="hYi">Auspicious today</span></h3><ul id="yiList"></ul></div>
+    <div class="yj no"><h3><span class="han">忌</span> <span id="hJi">Avoid today</span></h3><ul id="jiList"></ul></div>
   </section>
 
   <section class="gone" id="gone" hidden></section>
@@ -329,7 +331,7 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
 
   <section class="daily today-only" aria-label="Today only">
     <div class="cardbox">
-      <h2 class="sec">Today's card</h2>
+      <h2 class="sec" id="hCard">Today's card</h2>
       <button class="card" id="card" type="button" aria-label="Draw today's card">
         <div class="back" id="cardBack"></div>
         <div class="front" id="cardFront"></div>
@@ -340,17 +342,17 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
       <p class="hint" id="cardNote" style="margin-top:6px"></p>
     </div>
     <div>
-      <h2 class="sec">Make today work</h2>
+      <h2 class="sec" id="hGuide">Make today work</h2>
       <div class="guide" id="guide"></div>
     </div>
   </section>
 
   <section class="lower today-only">
     <div>
-      <h2 class="sec">Tonight's check-in</h2>
+      <h2 class="sec" id="hCi">Tonight's check-in</h2>
       <p class="sub" id="ciSub">How did today really go? Your ratings show how well the readings match your life.</p>
       <div class="rate" id="rate" role="group" aria-label="Rate the day"></div>
-      <label for="ciNote">One line about today (optional)<textarea id="ciNote" placeholder="What happened, what you noticed…"></textarea></label>
+      <label for="ciNote"><span id="ciLbl">One line about today (optional)</span><textarea id="ciNote" placeholder="What happened, what you noticed…"></textarea></label>
       <div class="cardacts"><button class="btn pri" id="ciSave" type="button">Save check-in</button></div>
       <p class="status" id="ciStatus" role="status"></p>
       <div class="scroll"><table class="hist" id="hist"></table></div>
@@ -358,7 +360,7 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
     </div>
     <div>
       <div class="share">
-        <h2 class="sec">Take today with you</h2>
+        <h2 class="sec" id="hShare">Take today with you</h2>
         <div class="acts">
           <input type="email" id="shareEmail" placeholder="name@example.com" aria-label="Email address">
           <button class="btn pri" id="sendBtn" type="button" hidden>Send email</button>
@@ -380,7 +382,8 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
 
   <div class="foot">
     <button class="btn" id="chartBtn" type="button">My chart and how it works</button>
-    <span>For fun and reflection, not prediction. Your details stay in this browser.</span>
+    <span id="memo">For fun and reflection, not prediction.</span>
+    <button class="btn" id="forgetBtn" type="button">Forget me</button>
   </div>
 </div></div>
 
@@ -445,12 +448,16 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
 const S=[["甲","Jia"],["乙","Yi"],["丙","Bing"],["丁","Ding"],["戊","Wu"],["己","Ji"],["庚","Geng"],["辛","Xin"],["壬","Ren"],["癸","Gui"]];
 const B=[["子","Rat",4],["丑","Ox",2],["寅","Tiger",0],["卯","Rabbit",0],["辰","Dragon",2],["巳","Snake",1],["午","Horse",1],["未","Goat",2],["申","Monkey",3],["酉","Rooster",3],["戌","Dog",2],["亥","Pig",4]];
 const E=[
- {n:"Wood",h:"木",c:"var(--wood)",hex:"#2f8f4e",col:"Green",dir:"East",num:"3 and 8",trait:"growth, plans and flexibility"},
- {n:"Fire",h:"火",c:"var(--fire)",hex:"#e0452b",col:"Red",dir:"South",num:"2 and 7",trait:"warmth, visibility and passion"},
- {n:"Earth",h:"土",c:"var(--earth)",hex:"#c4912a",col:"Yellow or brown",dir:"Centre",num:"5 and 0",trait:"stability, care and patience"},
- {n:"Metal",h:"金",c:"var(--metal)",hex:"#8b929c",col:"White or gold",dir:"West",num:"4 and 9",trait:"precision, decisions and standards"},
- {n:"Water",h:"水",c:"var(--water)",hex:"#2459a8",col:"Black or blue",dir:"North",num:"1 and 6",trait:"insight, adaptability and depth"}];
+ {n:"Wood",h:"木",c:"var(--wood)",hex:"#2f8f4e",col:"Green or teal",dir:"East",num:"3 and 8",trait:"growth, plans and flexibility"},
+ {n:"Fire",h:"火",c:"var(--fire)",hex:"#e0452b",col:"Red, orange or pink",dir:"South",num:"2 and 7",trait:"warmth, visibility and passion"},
+ {n:"Earth",h:"土",c:"var(--earth)",hex:"#c4912a",col:"Yellow, beige or brown",dir:"Centre",num:"5 and 0",trait:"stability, care and patience"},
+ {n:"Metal",h:"金",c:"var(--metal)",hex:"#8b929c",col:"Gold, silver or white",dir:"West",num:"4 and 9",trait:"precision, decisions and standards"},
+ {n:"Water",h:"水",c:"var(--water)",hex:"#2459a8",col:"Blue, black or grey",dir:"North",num:"1 and 6",trait:"insight, adaptability and depth"}];
 const CITIES=[["Bangkok, Thailand",100.50,7],["Chiang Mai, Thailand",98.98,7],["Phuket, Thailand",98.39,7],["Khon Kaen, Thailand",102.83,7],["Hat Yai, Thailand",100.47,7],["Jakarta, Indonesia",106.85,7],["Surabaya, Indonesia",112.75,7],["Bandung, Indonesia",107.61,7],["Medan, Indonesia",98.67,7],["Denpasar (Bali), Indonesia",115.22,8],["Makassar, Indonesia",119.43,8],["Singapore",103.82,8],["Kuala Lumpur, Malaysia",101.69,8],["Penang, Malaysia",100.33,8],["Ho Chi Minh City, Vietnam",106.66,7],["Hanoi, Vietnam",105.85,7],["Phnom Penh, Cambodia",104.92,7],["Vientiane, Laos",102.63,7],["Yangon, Myanmar",96.16,6.5],["Manila, Philippines",120.98,8],["Hong Kong",114.17,8],["Macau",113.54,8],["Taipei, Taiwan",121.56,8],["Beijing, China",116.40,8],["Shanghai, China",121.47,8],["Guangzhou, China",113.26,8],["Shenzhen, China",114.06,8],["Chengdu, China",104.07,8],["Tokyo, Japan",139.69,9],["Osaka, Japan",135.50,9],["Seoul, South Korea",126.98,9],["Delhi, India",77.21,5.5],["Mumbai, India",72.88,5.5],["Dhaka, Bangladesh",90.41,6],["Kathmandu, Nepal",85.32,5.75],["Colombo, Sri Lanka",79.86,5.5],["Dubai, UAE",55.27,4],["Riyadh, Saudi Arabia",46.72,3],["Istanbul, Turkey",28.98,3],["Moscow, Russia",37.62,3],["London, UK",-0.13,0],["Paris, France",2.35,1],["Berlin, Germany",13.40,1],["Amsterdam, Netherlands",4.90,1],["Madrid, Spain",-3.70,1],["Rome, Italy",12.50,1],["Zurich, Switzerland",8.54,1],["Stockholm, Sweden",18.07,1],["Johannesburg, South Africa",28.05,2],["Cairo, Egypt",31.24,2],["Lagos, Nigeria",3.38,1],["Nairobi, Kenya",36.82,3],["New York, USA",-74.01,-5],["Chicago, USA",-87.63,-6],["Denver, USA",-104.99,-7],["Los Angeles, USA",-118.24,-8],["San Francisco, USA",-122.42,-8],["Honolulu, USA",-157.86,-10],["Toronto, Canada",-79.38,-5],["Vancouver, Canada",-123.12,-8],["Mexico City, Mexico",-99.13,-6],["São Paulo, Brazil",-46.63,-3],["Buenos Aires, Argentina",-58.38,-3],["Sydney, Australia",151.21,10],["Melbourne, Australia",144.96,10],["Brisbane, Australia",153.03,10],["Perth, Australia",115.86,8],["Auckland, New Zealand",174.76,12]];
+/* Thai Maha Taksa: planet wheel and its colours; positions from the weekday: Boriwan, Ayu, Det, Sri, Mula, Utsaha, Montri, Kalakini */
+const TAKSA_ORDER=[0,1,2,3,6,4,7,5]; // Sun, Mon, Tue, Wed, Sat, Thu, Rahu, Fri
+const TAKSA_COL=[["Red","#d62828"],["Yellow, cream or white","#f2d675"],["Pink or purple","#d36bb1"],["Green","#2f9e44"],["Orange","#f08c00"],["Light blue","#5bb6f0"],["Grey, black or brown","#5a5450"],["Shimmering (iridescent)","linear-gradient(135deg,#c9b8ff,#9fe7ff,#ffd6a5)"]];
+function taksa(wk){const start=TAKSA_ORDER.indexOf(wk);const at=k=>TAKSA_COL[TAKSA_ORDER[(start+k)%8]];return{work:at(2),luck:at(3),money:at(4),support:at(6),avoid:at(7)}}
 const HOURS=["23:00–01:00","01:00–03:00","03:00–05:00","05:00–07:00","07:00–09:00","09:00–11:00","11:00–13:00","13:00–15:00","15:00–17:00","17:00–19:00","19:00–21:00","21:00–23:00"];
 
 const mod=(a,n)=>((a%n)+n)%n;
@@ -539,12 +546,20 @@ function readDay(ch,y,m,d){
   const yi=off[4].map(t=>[t,0]).concat([[PYJ[key][0],1],[mf[5],2]]);
   const ji=off[5].map(t=>[t,0]).concat([[PYJ[key][1],1],[mf[6],2]]);
   if(rY==="clash")ji.push(["Major decisions",1]);if(rD==="clash")ji.push(["Long trips",1]);
-  let le=mod(ch.dmE+REM[key],5);if(!ch.fav.includes(le))le=ch.fav[0];
+  /* Lucky element: of the elements your chart needs, the one today's energy carries or feeds most.
+     Avoid element: of the elements your chart doesn't need, the one today amplifies most. */
+  /* Day colours, as on Chinese daily dressing pages (五行穿衣): from the element of the day's branch.
+     Great luck (大吉) = what the day's element produces; good (次吉) = the same element; avoid (不宜) = what it controls. */
+  const le=mod(tbE+1,5),le2=tbE,av=mod(tbE+2,5);
+  const fitL=ch.fav.includes(le),fitS=ch.fav.includes(le2),badA=!ch.fav.includes(av);
+  /* Daily god directions by day stem (喜神 joy, 財神 wealth) */
+  const joy=["Northeast","Northwest","Southwest","South","Southeast"][ts%5];
+  const wealth=["Northeast","Northeast","Southwest","Southwest","North","North","East","East","South","South"][ts];
   const hrs=HOURS.map((t,hb)=>{const hs=mod((ts%5)*2+hb,10);let v=0;const r=brRel(hb,ch.db);v+=r==="harmony"?3:r==="trine"?2:r==="clash"?-5:0;if(brRel(hb,ch.yb)==="clash")v-=2;if(ch.fav.includes(B[hb][2]))v+=2;if(ch.fav.includes(hs>>1))v+=1;return{hb,t,v}});
   const sorted=[...hrs].sort((a,b)=>b.v-a.v);
   const good=sorted.slice(0,3).map(x=>x.hb),bad=hrs.filter(x=>brRel(x.hb,ch.db)==="clash").map(x=>x.hb);
   const sun=westSign(m,d);
-  return{ti,ts,tb,tE,ym,key,rY,rD,sc,areas,off,mn,mf,yi,ji,le,good,bad,sun,wk:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+  return{ti,ts,tb,tE,tbE,ym,key,rY,rD,sc,areas,off,mn,mf,yi,ji,le,le2,av,fitL,fitS,badA,joy,wealth,good,bad,sun,wk:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
 }
 /* ---------- Daily extras: card imagery, sky, special days ---------- */
 const SIMG=[["Tall Tree","Grow toward the light; one honest inch of progress is enough."],["Climbing Vine","Bend, don't break. The flexible path finds the way around."],["Rising Sun","Be seen. Warmth given freely comes back to you."],["Candle Flame","A small, steady light beats a bonfire. Focus your attention."],["Mountain","Stand firm and let others come to you."],["Garden Soil","Tend what is already planted before you sow something new."],["Iron Axe","Cut cleanly. One clear decision frees a lot of energy."],["Polished Jewel","Refine the details; quality speaks louder today."],["Open Sea","Think big and move with the current, not against it."],["Gentle Rain","Quiet influence works. A kind word soaks in deeply."]];
@@ -571,11 +586,30 @@ function dayExtras(ch,y,m,d,tzMin,name){
   const seed=hashStr(`${y}-${m}-${d}|${name}|${ch.dob}`);
   return{termToday,cur,next,toNext,moon:mn,special,word:WORDS[seed%WORDS.length],stemImg:SIMG[ts],brImg:BIMG[tb],no:ti+1};
 }
-if(typeof module!=="undefined")module.exports={buildChart,readDay,dayIdx,yearMonth,S,B,E,sunLon,findJie,dayExtras,moon};
+if(typeof module!=="undefined")module.exports={taksa,buildChart,readDay,dayIdx,yearMonth,S,B,E,sunLon,findJie,dayExtras,moon};
 </script>
 
 <script>
 {
+/* ---------- Device memory: localStorage, mirrored to IndexedDB and a cookie so details survive at least a week ---------- */
+const VKEYS=["elemProfile","elemCards","elemCheckins","elemVisits"];
+const vmem={};
+let idbP=null;
+function idb(){if(idbP)return idbP;idbP=new Promise((res,rej)=>{try{const r=indexedDB.open("elemVault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return idbP}
+function idbPut(k,v){idb().then(db=>{const t=db.transaction("kv","readwrite");v==null?t.objectStore("kv").delete(k):t.objectStore("kv").put(v,k)}).catch(()=>{})}
+function idbAll(){return idb().then(db=>new Promise(res=>{const out={},t=db.transaction("kv","readonly"),st=t.objectStore("kv");const c=st.openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue()}else res(out)};c.onerror=()=>res(out)})).catch(()=>({}))}
+function setCookie(v){try{document.cookie=`elemProfile=${v==null?"":encodeURIComponent(v)};max-age=${v==null?0:400*864e2};path=/;SameSite=Lax${location.protocol==="https:"?";Secure":""}`}catch(e){}}
+const Vault={
+  read(k){try{const v=localStorage.getItem(k);if(v!=null)return v}catch(e){}
+    if(k==="elemProfile"){const m=document.cookie.match(/(?:^|; )elemProfile=([^;]+)/);if(m)try{return decodeURIComponent(m[1])}catch(e){}}
+    return vmem[k]??null},
+  write(k,v){vmem[k]=v;try{localStorage.setItem(k,v);localStorage.setItem("elemSaved",String(Date.now()))}catch(e){}if(k==="elemProfile")setCookie(v);idbPut(k,v)},
+  forget(){for(const k of VKEYS){delete vmem[k];try{localStorage.removeItem(k)}catch(e){}idbPut(k,null)}try{localStorage.removeItem("elemSaved")}catch(e){}setCookie(null)}
+};
+/* refresh the backups on every visit so the memory keeps rolling forward */
+for(const k of VKEYS){const v=Vault.read(k);if(v!=null)Vault.write(k,v)}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
 /* ---------- EmailJS (optional real sending). Fill these three to enable the Send button. See README. ---------- */
 const EMAILJS={publicKey:"",serviceId:"",templateId:""};
 
@@ -602,7 +636,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const pad=n=>String(n).padStart(2,"0");
 const iso=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
 const fmtAge=a=>Math.floor(a)+(a%1>=.5?"½":"");
-const store={get(){try{return JSON.parse(localStorage.getItem("elemProfile")||"null")}catch(e){return null}},set(p){try{localStorage.setItem("elemProfile",JSON.stringify(p))}catch(e){}}};
+const store={get(){try{return JSON.parse(Vault.read("elemProfile")||"null")}catch(e){return null}},set(p){Vault.write("elemProfile",JSON.stringify(p))}};
 
 const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
 {const yN=new Date().getFullYear();
@@ -666,7 +700,7 @@ $("pf").addEventListener("submit",async e=>{
   else if(profile&&!profile.manual&&profile.place===p.place&&profile.dob===p.dob&&profile.time===p.time&&profile.lon!=null)Object.assign(p,{lon:profile.lon,tz:profile.tz,loc:profile.loc,zone:profile.zone,src:profile.src});
   else Object.assign(p,await resolvePlace(p.place,p.dob,p.noTime?"":p.time));
   btn.disabled=false;btn.textContent="Show my reading";
-  profile=p;store.set(p);dlg.close();render();
+  profile=p;store.set(p);dlg.close();render();memo();
 });
 
 /* ----- Wheel ----- */
@@ -710,8 +744,9 @@ function render(){
   $("scoreNum").innerHTML=`${day.sc}<small>/100</small>`;
   $("ovStars").outerHTML=`<span class="stars big" id="ovStars" aria-label="${Math.round(day.sc/10)/2} of 5 stars"><i style="width:${Math.round(day.sc/10)*10}%"></i></span>`;
   $("ovLabel").textContent=`${label(day.sc)} luck`;
-  const LkG=E[day.le],AvG=E[ch.strong?((ch.dmE+4)%5):((ch.dmE+3)%5)];
-  $("glance").innerHTML=`<div><small>Lucky colour</small><span><i class="sw" style="background:${LkG.hex}"></i>${LkG.col}</span></div><div><small>Avoid colour</small><span><i class="sw" style="background:${AvG.hex}"></i>${AvG.col}</span></div><div><small>Moon</small><span>${moonIcon(day.mn.f,18)}${esc(day.mn.name)}</span></div>`;
+  const LkG=E[day.le],AvG=E[day.av];
+  const fitNote=day.fitL?"Suits your chart too":day.fitS?`For you: ${E[day.le2].col.toLowerCase()} works even better`:"";
+  $("glance").innerHTML=`<div><small>Lucky colour</small><span><i class="sw" style="background:${LkG.hex}"></i>${LkG.col}</span>${fitNote?`<small class="fit">${esc(fitNote)}</small>`:""}</div><div><small>Avoid colour</small><span><i class="sw" style="background:${AvG.hex}"></i>${AvG.col}</span></div><div><small>Moon</small><span>${moonIcon(day.mn.f,18)}${esc(day.mn.name)}</span></div>`;
   $("officer").className="officer "+day.off[2];$("officer").innerHTML=`<span class="han">${day.off[0]}</span><p><b>${esc(day.off[1])} day</b> (${day.off[2]==="good"?"auspicious":day.off[2]==="bad"?"inauspicious":"neutral"}). ${esc(day.off[3])}</p>`;
   const li=a=>a.map(([t,k])=>`<li>${esc(t)}${k===1?"<em>for you</em>":k===2?"<em>moon</em>":""}</li>`).join("");
   $("yiList").innerHTML=li(day.yi);$("jiList").innerHTML=li(day.ji);
@@ -758,25 +793,27 @@ function buildSummary(g,order){
     `Day pillar: ${S[day.ts][0]}${B[day.tb][0]} ${S[day.ts][1]} ${B[day.tb][1]} (${day.ts%2?"Yin":"Yang"} ${E[day.tE].n}, ${B[day.tb][1]})`,
     `Your Day Master: ${S[ch.dm][1]} ${E[ch.dmE].n}`,
     `Luck score: ${day.sc}/100 (${order.map(k=>FOCUS[k][1]+" "+day.areas[FKEYS.indexOf(k)]).join(", ")})`,"",
-    `Overall: ${day.sc>=88?"Excellent":day.sc>=75?"Good":day.sc>=62?"Fair":day.sc>=48?"Mixed":"Challenging"} · Lucky colour ${Lk.col} · Moon: ${day.mn.name}`,
+    `Overall: ${day.sc>=88?"Excellent":day.sc>=75?"Good":day.sc>=62?"Fair":day.sc>=48?"Mixed":"Challenging"} · Lucky colour ${E[day.le].col.toLowerCase()} · Avoid ${E[day.av].col.toLowerCase()} · Moon: ${day.mn.name}`,
     `${day.off[1]} day (${day.off[0]}). Auspicious: ${day.yi.map(x=>x[0]).join(", ")}`,
     `Avoid: ${day.ji.map(x=>x[0]).join(", ")}`,
     `Today's card: No. ${ex.no} of 60, "The ${ex.stemImg[0]} over the ${ex.brImg[0]}". Word of the day: ${ex.word}`,
     ...ex.special.map(x=>`${x[0]}: ${x[1]}`),"",
     `${g.head}: your ${g.en} day`,g.lead,"",
     ...order.map(k=>`${FOCUS[k][0]}: ${g[k]}`),"",
-    `Lucky: ${Lk.n} element, ${Lk.col}, ${Lk.dir}, numbers ${Lk.num}`,
-    `Wear ${Lk.col.toLowerCase()} · Face ${Lk.dir} · Eat: ${FOOD[day.le].toLowerCase()}`,
+    `Lucky numbers: ${Lk.num}`,
+    `Wealth direction ${day.wealth} · Joy direction ${day.joy} · Eat: ${pick(FOOD).toLowerCase()} · Carry: ${pick(CARRY).toLowerCase()}`,
     `Good hours: ${day.good.map(h=>HOURS[h]).join(", ")}`+(day.bad.length?` · Careful: ${day.bad.map(h=>HOURS[h]).join(", ")}`:""),"",
     `Reflect: ${$("ask").textContent}`];
   return lines.join("\n");
 }
 
 /* ----- Daily layer: card, sky, guide, week, check-in, streak ----- */
-const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=JSON.parse(Vault.read(k));return v??d}catch(e){return d}},set(k,v){Vault.write(k,JSON.stringify(v))}};
 const DARK=["#1f6b39","#b0321c","#7f5a12","#4b525c","#1b3f7a"];
-const FOOD=["Leafy greens, sprouts, and something a little sour like lime","Something warm and slightly bitter: tea, tomatoes, a little chilli","Grounding, gently sweet foods: pumpkin, sweet potato, rice, corn","Clean, pungent flavours: ginger, garlic, radish, pear","Soups, seaweed, black beans or fish"];
-const RITUAL=["Stretch for five minutes, or water a plant and set one growth goal.","Get ten minutes of sunlight, or light a candle while you plan the day.","Tidy one surface and eat one meal slowly, without your phone.","Clear one drawer or inbox folder and make one decision you've been avoiding.","Drink a glass of water slowly, then take a short, quiet walk."];
+const FOOD=[["Leafy greens, sprouts, and something a little sour like lime","A big green salad or stir-fried morning glory","Green tea and anything with fresh herbs","Pickles, green mango or something tangy"],["Something warm and slightly bitter: tea, tomatoes, a little chilli","Grilled food with a bit of char","Red fruit like watermelon, strawberries or red grapes","Coffee or dark chocolate in moderation"],["Grounding, gently sweet foods: pumpkin, sweet potato, rice, corn","A warm bowl of rice porridge (jok)","Root vegetables, taro or sticky rice","Banana, papaya or a little honey"],["Clean, pungent flavours: ginger, garlic, radish, pear","Something with white pepper or spring onion","Tofu, white rice and steamed fish","Asian pear, white radish soup or lotus root"],["Soups, seaweed, black beans or fish","Clear soup with seafood","Black sesame, mushrooms or a miso broth","Plenty of water and something lightly salty"]];
+const RITUAL=[["Stretch for five minutes, or water a plant and set one growth goal.","Write three things you want to grow this month.","Walk somewhere green for ten minutes.","Start something small you've been putting off."],["Get ten minutes of sunlight, or light a candle while you plan the day.","Tell someone what you appreciate about them.","Do something that makes you laugh before noon.","Put on the brightest thing you own."],["Tidy one surface and eat one meal slowly, without your phone.","Call or message a family member.","Stand barefoot on the ground for a minute.","Cook or share a simple, home-style meal."],["Clear one drawer or inbox folder and make one decision you've been avoiding.","Write tomorrow's to-do list tonight, in order.","Polish your shoes, watch or glasses.","Say no to one thing that drains you."],["Drink a glass of water slowly, then take a short, quiet walk.","Spend five minutes with your eyes closed, just breathing.","Take a longer shower or bath and let your mind wander.","Write down a dream or an idea before it fades."]];
+const CARRY=[["Something wooden, or a small plant on your desk","A green item, like a pen, keychain or phone case","A book or notebook you're working through","A wooden bead bracelet or comb"],["Something red, or a warm drink in a favourite cup","A red thread, ribbon or envelope","A photo of someone who makes you smile","A candle or a small light for your desk"],["A ceramic or stone object, like a pebble or a mug from home","Something yellow or beige","A crystal or a smooth stone in your pocket","A snack from home to share"],["A watch, a coin or metal jewellery","A white handkerchief or a clean, crisp shirt","A metal pen or keyring","A coin in your wallet that you don't spend"],["A water bottle, or something black or deep blue","Something dark blue, like a scarf or tie","A small mirror or anything glass","A bottle of water you finish before evening"]];
+const pick=arr=>arr[day.le][day.ti%arr[day.le].length];
 const MLOVE={"New Moon":"A fresh start in a relationship is possible.","Waxing Crescent":"Small gestures land well.","First Quarter":"Talk through friction instead of avoiding it.","Waxing Gibbous":"Plan something together.","Full Moon":"Feelings are louder than usual. Lead with warmth.","Waning Gibbous":"Share a memory or some gratitude.","Last Quarter":"Let an old grievance go.","Waning Crescent":"Quiet time together beats a big night out."};
 const MHEALTH={"New Moon":"Begin a habit gently.","Waxing Crescent":"Add one healthy thing rather than cutting three.","First Quarter":"Watch for strain and stretch more.","Waxing Gibbous":"Good energy for a harder workout.","Full Moon":"Sleep may be lighter. Wind down early.","Waning Gibbous":"Moderate exercise suits today.","Last Quarter":"Detox from screens for an hour.","Waning Crescent":"Rest is the productive choice tonight."};
 const RATES=["Rough","Meh","Okay","Good","Great"];
@@ -833,10 +870,11 @@ function renderGuide(){
   const Lk=E[day.le],avoid=E[chart.strong?mod2(chart.dmE+4):mod2(chart.dmE+3)];
   const ally=mod2x(1-day.tb),tri=[mod2x(day.tb+4),mod2x(day.tb+8)],clash=mod2x(day.tb+6);
   const best=day.good[0];
-  const CARRY=["Something wooden, or a small plant on your desk","Something red, or a warm drink in a favourite cup","A ceramic or stone object, like a pebble or a mug from home","A watch, a coin or metal jewellery","A water bottle, or something black or deep blue"];
   const careful=day.bad.length?` Avoid ${HOURS[day.bad[0]]} for anything delicate.`:"";
-  const items=[["Carry",CARRY[day.le]+"."],["Eat",FOOD[day.le]+"."],["Face",`${Lk.dir} when you sit down to focus or make a call.`],["Best time",`${HOURS[best]} (${B[best][1]} hour) for your most important task.${careful}`],["Two-minute ritual",RITUAL[day.le]],["Lucky numbers",`${Lk.num}. Use them for a table number, a time or a price you set.`],["Good company",`People born in the Year of the ${B[ally][1]}, ${B[tri[0]][1]} or ${B[tri[1]][1]} are easy allies today.`],["Give space to",`Year of the ${B[clash][1]} people. Friction is more likely today, so stay patient.`]];
-  $("guide").innerHTML=items.map(([h,p])=>`<div><small>${h}</small><p>${esc(p)}</p></div>`).join("");
+  const items=[["Carry",pick(CARRY)+"."],["Eat",pick(FOOD)+"."],["Lucky directions",`Wealth: ${day.wealth}. Joy: ${day.joy}. Face the wealth direction for money talks, and the joy direction for good news and dates.`],["Best time",`${HOURS[best]} (${B[best][1]} hour) for your most important task.${careful}`],["Two-minute ritual",pick(RITUAL)],["Lucky numbers",`${Lk.num}. Use them for a table number, a time or a price you set.`],["People today",`Easy allies: Year of the ${B[ally][1]}, ${B[tri[0]][1]} or ${B[tri[1]][1]}. Be patient with Year of the ${B[clash][1]} people.`],["thai",""]];
+  const T=taksa(view.getDay()),wd=view.toLocaleDateString("en-GB",{weekday:"long"});
+  const tsw=c=>`<i class="sw" style="background:${c[1]}"></i>`;
+  $("guide").innerHTML=items.map(([h,p])=>h==="thai"?`<div><small>Thai colours for ${esc(wd)}</small><p class="tk"><span>${tsw(T.work)}Work: ${esc(T.work[0].toLowerCase())}</span><span>${tsw(T.money)}Money: ${esc(T.money[0].toLowerCase())}</span><span>${tsw(T.luck)}Luck: ${esc(T.luck[0].toLowerCase())}</span><span>${tsw(T.avoid)}Avoid: ${esc(T.avoid[0].toLowerCase())}</span></p></div>`:`<div><small>${h}</small><p>${esc(p)}</p></div>`).join("");
 }
 const mod2=e=>((e%5)+5)%5,mod2x=b=>((b%12)+12)%12;
 const scCol=v=>v>=88?"#2fbf71":v>=75?"#9ad14b":v>=62?"#f2c14e":v>=48?"#f28c38":"#e5484d";
@@ -899,9 +937,17 @@ $("remBtn").addEventListener("click",()=>{
 });
 function renderGone(){
   const vi=iso(view),t=todayIso(),isT=vi===t,fut=vi>t,g=$("gone");
-  document.querySelectorAll(".today-only").forEach(e=>e.hidden=!isT);
+  document.querySelectorAll(".today-only").forEach(e=>e.hidden=fut);
   $("areaRows").hidden=fut;$("glance").hidden=fut;$("count").hidden=!isT;
-  g.hidden=isT;if(isT)return;
+  const dn=fmtShort(view);
+  $("hCard").textContent=isT?"Today's card":`Card for ${dn}`;
+  $("hGuide").textContent=isT?"Make today work":`Guide for ${dn}`;
+  $("hCi").textContent=isT?"Tonight's check-in":`Check-in for ${dn}`;
+  $("hYi").textContent=isT?"Auspicious today":"Auspicious";$("hJi").textContent=isT?"Avoid today":"Avoid";
+  $("hShare").textContent=isT?"Take today with you":`Keep ${dn}'s reading`;
+  $("ciLbl").textContent=isT?"One line about today (optional)":"One line about that day (optional)";
+  if(!isT&&!fut)$("title").textContent=`${profile.name}, your reading for ${dn}`;
+  g.hidden=!fut;if(!fut)return;
   const back=`<button class="btn pri" type="button" data-today>Back to today</button>`;
   if(fut){
     const n=Math.round((new Date(view.getFullYear(),view.getMonth(),view.getDate())-new Date(new Date().toDateString()))/864e5);
@@ -962,6 +1008,15 @@ if(ejsOn){
 }
 
 render();
+/* If the browser cleared localStorage but the IndexedDB copy survived, bring everything back */
+idbAll().then(all=>{let got=false;for(const k of VKEYS){let has=false;try{has=localStorage.getItem(k)!=null}catch(e){}if(!has&&all[k]!=null){Vault.write(k,all[k]);got=true}}
+  if(got){profile=store.get();if(profile){if(dlg.open)dlg.close();render();memo()}}});
+function memo(){let t=null;try{t=+localStorage.getItem("elemSaved")}catch(e){}$("memo").textContent=profile?`Your details are remembered on this device${t?` (last saved ${new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})})`:""}. For fun and reflection, not prediction.`:"For fun and reflection, not prediction."}
+memo();setInterval(memo,60000);
+let forgetArm=false;
+$("forgetBtn").addEventListener("click",()=>{if(!forgetArm){forgetArm=true;$("forgetBtn").textContent="Tap again to erase everything";setTimeout(()=>{forgetArm=false;$("forgetBtn").textContent="Forget me"},4000);return}Vault.forget();location.reload()});
+/* Plain website: remove any offline helper left from an earlier version */
+if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 }
 </script>
 </body>
