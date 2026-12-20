@@ -206,6 +206,27 @@ details summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 .foot{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 @media(max-width:600px){.gonebox{grid-template-columns:minmax(0,1fr)}.gonebox .big{writing-mode:horizontal-tb}.guide{grid-template-columns:minmax(0,1fr)!important}}
 .sec{font-size:24px;margin:0 0 12px}
+.oneline{margin:10px 0 0;font-size:16px;line-height:1.45;color:#fff;max-width:34em}
+.yjnote{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--mute)}
+.signals li.morewrap{display:block;padding:0;background:none;border:0}
+.signals details summary{cursor:pointer;font-size:14px;font-weight:600;padding:10px 12px;border-radius:14px;border:1px dashed var(--line);list-style:none}
+.signals details summary::-webkit-details-marker{display:none}
+.signals details summary::after{content:" ▾"}
+.signals details[open] summary::after{content:" ▴"}
+.signals details ul{margin-top:8px}
+@media(max-width:600px){.bar{gap:8px}.bar .brand{font-size:16px;flex:1 1 100%}.streak{flex:1 1 100%;flex-wrap:nowrap}.streak .pill{padding:5px 10px;font-size:13px}#editBtn{margin-left:auto;padding:0 12px;font-size:14px}.hero h1{font-size:28px}.hero .pillar{margin-top:12px;gap:12px}.hero .seal{font-size:30px;padding:6px 8px}.hero .pillar b{font-size:16px}.hero .pillar .sub{font-size:14px}.hero .count{font-size:13px}.legend{margin-bottom:14px}.hero{padding-top:16px}}
+.signals{margin-top:18px}
+.signals h3{font-size:16px;margin-bottom:8px}
+.signals ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.signals li{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.signals li.miss{opacity:.7;border-style:dashed}
+.signals p{margin:0;font-size:15px}
+.signals .src{font-size:12.5px;font-weight:600;color:#fff;background:var(--sc);border-radius:999px;padding:3px 9px;text-align:center;white-space:nowrap}
+.signals .fx{font-size:14px;font-variant-numeric:tabular-nums;padding-top:1px}
+.signals .fx.up{color:light-dark(#17663a,#7fe3a8)}.signals .fx.down{color:var(--seal)}
+.glance{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pdn{font-family:"Shippori Mincho B1",serif;font-size:22px!important;line-height:1;color:#ffd166}
+@media(max-width:600px){.signals li{grid-template-columns:minmax(0,1fr) auto}.signals .src{justify-self:start;grid-column:1/-1}}
 .glance .fit{color:#bff3d4;margin-top:2px}
 .tk{display:grid;gap:3px}.tk span{display:flex;align-items:center;gap:6px}.tk .sw{margin:0;flex:none}
 fieldset.dob{border:0;margin:0;padding:0;min-width:0}
@@ -284,12 +305,13 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
   </div>
 
   <nav class="strip" id="strip" aria-label="This week, 3 days back to 3 days ahead"></nav>
-  <p class="legend"><span><i style="background:#e5484d"></i>Challenging</span><span><i style="background:#f28c38"></i>Mixed</span><span><i style="background:#f2c14e"></i>Fair</span><span><i style="background:#9ad14b"></i>Good</span><span><i style="background:#2fbf71"></i>Excellent</span></p>
+  <p class="legend"><span><i style="background:#e5484d"></i>Low-key</span><span><i style="background:#f28c38"></i>Mixed</span><span><i style="background:#f2c14e"></i>Fair</span><span><i style="background:#9ad14b"></i>Good</span><span><i style="background:#2fbf71"></i>Excellent</span></p>
 
   <section class="top">
     <div>
       <h1 id="title">Your elements today</h1>
       <p class="sub" id="dateline"></p>
+      <p class="oneline" id="oneLine"></p>
       <p class="count" id="count"></p>
       <div class="pillar">
         <div class="seal han" id="sealChars" aria-hidden="true"></div>
@@ -298,7 +320,7 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
     </div>
     <div class="score" aria-live="polite">
       <small class="sub" id="glanceLbl">Today at a glance</small>
-      <div class="ov"><div class="num" id="scoreNum">–<small>/100</small></div><div><span class="stars big" id="ovStars"></span><b id="ovLabel"></b></div></div>
+      <div class="ov"><div class="num" id="scoreNum">–<small>/100</small></div><div><span class="stars big" id="ovStars" role="img" aria-label="Loading"></span><b id="ovLabel"></b></div></div>
       <div class="rows" id="areaRows"></div>
       <div class="glance" id="glance"></div>
     </div>
@@ -310,6 +332,7 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
     <div class="officer" id="officer"></div>
     <div class="yj yes"><h3><span class="han">宜</span> <span id="hYi">Auspicious today</span></h3><ul id="yiList"></ul></div>
     <div class="yj no"><h3><span class="han">忌</span> <span id="hJi">Avoid today</span></h3><ul id="jiList"></ul></div>
+    <p class="yjnote">Traditional almanac guidance, for fun. Never delay medical care, safety decisions or deadlines because of it.</p>
   </section>
 
   <section class="gone" id="gone" hidden></section>
@@ -324,7 +347,7 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
       <p class="god" id="god"></p>
       <p class="lead" id="lead"></p>
       <div class="areas" id="areas"></div>
-      <div class="note" id="rel"></div>
+      <div class="signals"><h3 id="hSig">Your personal signals today</h3><ul id="sigs"></ul></div>
       <p class="ask" id="ask"></p>
     </div>
   </section>
@@ -405,35 +428,38 @@ textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(
   <form class="dlg" id="pf" method="dialog" novalidate>
     <div>
       <h2 id="onbTitle">Let's set up your chart</h2>
-      <p class="hint">Your details stay in this browser. They're used only to calculate your reading.</p>
+      <p class="hint">For ages 13 and up. Your details stay on this device and are used only for your reading. To find your birthplace's time zone, just the place name is sent to Open-Meteo, a free lookup service.</p>
     </div>
     <div class="grid2">
-      <label class="full" for="pName">Name<input id="pName" autocomplete="given-name" required></label>
+      <label class="full" for="pName">Name you go by<input id="pName" autocomplete="name" placeholder="e.g. Mia Santos" required></label>
+      <p class="hint full">Gives your numerology name number. A first name is fine, and a full name gives a fuller number. Use English letters.</p>
       <fieldset class="dob"><legend>Date of birth</legend>
         <div class="dobsel"><select id="pDay" aria-label="Day"></select><select id="pMonth" aria-label="Month"></select><select id="pYear" aria-label="Year"></select></div>
       </fieldset>
       <label for="pTime">Time of birth<input type="time" id="pTime"></label>
+      <p class="hint full">Gives your birth-hour animal, best hours and, with your birthplace, your Rising sign.</p>
       <label class="check full" for="pNoTime"><input type="checkbox" id="pNoTime"> I don't know my birth time</label>
       <label class="full" for="pPlace">Place of birth<input id="pPlace" placeholder="Town or city, e.g. Hat Yai, Thailand" autocomplete="off"></label>
-      <p class="hint full" id="pPlaceHint">Type it any way you like. We find its time zone automatically.</p>
+      <p class="hint full" id="pPlaceHint">Sets your Rising sign and corrects your birth time to local sun time. Type it any way you like.</p>
       <details class="full" id="locDet">
         <summary>Advanced: set longitude and time zone yourself (optional)</summary>
         <div class="grid2" style="margin-top:8px">
           <label for="pLon">Longitude (east +, west −)<input type="number" step="0.01" id="pLon" placeholder="100.50"></label>
           <label for="pTz">UTC offset at birth (hours)<input type="number" step="0.25" id="pTz" placeholder="7"></label>
+          <label for="pLat">Latitude (north +, south −)<input type="number" step="0.01" id="pLat" placeholder="13.75"></label>
           <p class="hint full">If daylight saving was in effect when you were born, add 1 to the offset. Singapore and Malaysia used UTC+7:30 before 1982.</p>
         </div>
       </details>
-      <div class="full"><span class="hint">Gender (sets the direction of your 10-year luck cycles)</span>
+      <div class="full"><span class="hint">Gender (sets your 10-year luck cycle, partner star and children-and-legacy star, never the advice itself)</span>
         <div class="radio" style="margin-top:4px">
           <label><input type="radio" name="pGender" value="male"> Male</label>
           <label><input type="radio" name="pGender" value="female"> Female</label>
         </div>
       </div>
+      <label class="check full" for="pThai"><input type="checkbox" id="pThai"> Also show Thai weekday colours (ทักษา)</label>
       <label for="pFocus">What matters most to you now?
-        <select id="pFocus"><option value="work">Career and work</option><option value="money">Wealth and money</option><option value="love">Love and relationships</option><option value="health">Health and energy</option><option value="none">A bit of everything</option></select>
+        <select id="pFocus"><option value="work">Study and work</option><option value="money">Money</option><option value="love">Love and relationships</option><option value="health">Health and energy</option><option value="none">A bit of everything</option></select>
       </label>
-      <label for="pEmail">Email (optional, for summaries)<input type="email" id="pEmail" autocomplete="email" placeholder="name@example.com"></label>
     </div>
     <p class="err" id="pErr" role="alert"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
@@ -453,11 +479,12 @@ const E=[
  {n:"Earth",h:"土",c:"var(--earth)",hex:"#c4912a",col:"Yellow, beige or brown",dir:"Centre",num:"5 and 0",trait:"stability, care and patience"},
  {n:"Metal",h:"金",c:"var(--metal)",hex:"#8b929c",col:"Gold, silver or white",dir:"West",num:"4 and 9",trait:"precision, decisions and standards"},
  {n:"Water",h:"水",c:"var(--water)",hex:"#2459a8",col:"Blue, black or grey",dir:"North",num:"1 and 6",trait:"insight, adaptability and depth"}];
-const CITIES=[["Bangkok, Thailand",100.50,7],["Chiang Mai, Thailand",98.98,7],["Phuket, Thailand",98.39,7],["Khon Kaen, Thailand",102.83,7],["Hat Yai, Thailand",100.47,7],["Jakarta, Indonesia",106.85,7],["Surabaya, Indonesia",112.75,7],["Bandung, Indonesia",107.61,7],["Medan, Indonesia",98.67,7],["Denpasar (Bali), Indonesia",115.22,8],["Makassar, Indonesia",119.43,8],["Singapore",103.82,8],["Kuala Lumpur, Malaysia",101.69,8],["Penang, Malaysia",100.33,8],["Ho Chi Minh City, Vietnam",106.66,7],["Hanoi, Vietnam",105.85,7],["Phnom Penh, Cambodia",104.92,7],["Vientiane, Laos",102.63,7],["Yangon, Myanmar",96.16,6.5],["Manila, Philippines",120.98,8],["Hong Kong",114.17,8],["Macau",113.54,8],["Taipei, Taiwan",121.56,8],["Beijing, China",116.40,8],["Shanghai, China",121.47,8],["Guangzhou, China",113.26,8],["Shenzhen, China",114.06,8],["Chengdu, China",104.07,8],["Tokyo, Japan",139.69,9],["Osaka, Japan",135.50,9],["Seoul, South Korea",126.98,9],["Delhi, India",77.21,5.5],["Mumbai, India",72.88,5.5],["Dhaka, Bangladesh",90.41,6],["Kathmandu, Nepal",85.32,5.75],["Colombo, Sri Lanka",79.86,5.5],["Dubai, UAE",55.27,4],["Riyadh, Saudi Arabia",46.72,3],["Istanbul, Turkey",28.98,3],["Moscow, Russia",37.62,3],["London, UK",-0.13,0],["Paris, France",2.35,1],["Berlin, Germany",13.40,1],["Amsterdam, Netherlands",4.90,1],["Madrid, Spain",-3.70,1],["Rome, Italy",12.50,1],["Zurich, Switzerland",8.54,1],["Stockholm, Sweden",18.07,1],["Johannesburg, South Africa",28.05,2],["Cairo, Egypt",31.24,2],["Lagos, Nigeria",3.38,1],["Nairobi, Kenya",36.82,3],["New York, USA",-74.01,-5],["Chicago, USA",-87.63,-6],["Denver, USA",-104.99,-7],["Los Angeles, USA",-118.24,-8],["San Francisco, USA",-122.42,-8],["Honolulu, USA",-157.86,-10],["Toronto, Canada",-79.38,-5],["Vancouver, Canada",-123.12,-8],["Mexico City, Mexico",-99.13,-6],["São Paulo, Brazil",-46.63,-3],["Buenos Aires, Argentina",-58.38,-3],["Sydney, Australia",151.21,10],["Melbourne, Australia",144.96,10],["Brisbane, Australia",153.03,10],["Perth, Australia",115.86,8],["Auckland, New Zealand",174.76,12]];
+const CITIES=[["Bangkok, Thailand",100.50,7,13.75],["Chiang Mai, Thailand",98.98,7,18.79],["Phuket, Thailand",98.39,7,7.88],["Khon Kaen, Thailand",102.83,7,16.43],["Hat Yai, Thailand",100.47,7,7.01],["Jakarta, Indonesia",106.85,7,-6.21],["Surabaya, Indonesia",112.75,7,-7.25],["Bandung, Indonesia",107.61,7,-6.91],["Medan, Indonesia",98.67,7,3.59],["Denpasar (Bali), Indonesia",115.22,8,-8.65],["Makassar, Indonesia",119.43,8,-5.15],["Singapore",103.82,8,1.35],["Kuala Lumpur, Malaysia",101.69,8,3.14],["Penang, Malaysia",100.33,8,5.41],["Ho Chi Minh City, Vietnam",106.66,7,10.82],["Hanoi, Vietnam",105.85,7,21.03],["Phnom Penh, Cambodia",104.92,7,11.56],["Vientiane, Laos",102.63,7,17.97],["Yangon, Myanmar",96.16,6.5,16.87],["Manila, Philippines",120.98,8,14.6],["Hong Kong",114.17,8,22.32],["Macau",113.54,8,22.2],["Taipei, Taiwan",121.56,8,25.03],["Beijing, China",116.40,8,39.9],["Shanghai, China",121.47,8,31.23],["Guangzhou, China",113.26,8,23.13],["Shenzhen, China",114.06,8,22.54],["Chengdu, China",104.07,8,30.57],["Tokyo, Japan",139.69,9,35.68],["Osaka, Japan",135.50,9,34.69],["Seoul, South Korea",126.98,9,37.57],["Delhi, India",77.21,5.5,28.61],["Mumbai, India",72.88,5.5,19.08],["Dhaka, Bangladesh",90.41,6,23.81],["Kathmandu, Nepal",85.32,5.75,27.72],["Colombo, Sri Lanka",79.86,5.5,6.93],["Dubai, UAE",55.27,4,25.2],["Riyadh, Saudi Arabia",46.72,3,24.71],["Istanbul, Turkey",28.98,3,41.01],["Moscow, Russia",37.62,3,55.76],["London, UK",-0.13,0,51.51],["Paris, France",2.35,1,48.86],["Berlin, Germany",13.40,1,52.52],["Amsterdam, Netherlands",4.90,1,52.37],["Madrid, Spain",-3.70,1,40.42],["Rome, Italy",12.50,1,41.9],["Zurich, Switzerland",8.54,1,47.38],["Stockholm, Sweden",18.07,1,59.33],["Johannesburg, South Africa",28.05,2,-26.2],["Cairo, Egypt",31.24,2,30.04],["Lagos, Nigeria",3.38,1,6.52],["Nairobi, Kenya",36.82,3,-1.29],["New York, USA",-74.01,-5,40.71],["Chicago, USA",-87.63,-6,41.88],["Denver, USA",-104.99,-7,39.74],["Los Angeles, USA",-118.24,-8,34.05],["San Francisco, USA",-122.42,-8,37.77],["Honolulu, USA",-157.86,-10,21.31],["Toronto, Canada",-79.38,-5,43.65],["Vancouver, Canada",-123.12,-8,49.28],["Mexico City, Mexico",-99.13,-6,19.43],["São Paulo, Brazil",-46.63,-3,-23.55],["Buenos Aires, Argentina",-58.38,-3,-34.6],["Sydney, Australia",151.21,10,-33.87],["Melbourne, Australia",144.96,10,-37.81],["Brisbane, Australia",153.03,10,-27.47],["Perth, Australia",115.86,8,-31.95],["Auckland, New Zealand",174.76,12,-36.85]];
 /* Thai Maha Taksa: planet wheel and its colours; positions from the weekday: Boriwan, Ayu, Det, Sri, Mula, Utsaha, Montri, Kalakini */
 const TAKSA_ORDER=[0,1,2,3,6,4,7,5]; // Sun, Mon, Tue, Wed, Sat, Thu, Rahu, Fri
 const TAKSA_COL=[["Red","#d62828"],["Yellow, cream or white","#f2d675"],["Pink or purple","#d36bb1"],["Green","#2f9e44"],["Orange","#f08c00"],["Light blue","#5bb6f0"],["Grey, black or brown","#5a5450"],["Shimmering (iridescent)","linear-gradient(135deg,#c9b8ff,#9fe7ff,#ffd6a5)"]];
 function taksa(wk){const start=TAKSA_ORDER.indexOf(wk);const at=k=>TAKSA_COL[TAKSA_ORDER[(start+k)%8]];return{work:at(2),luck:at(3),money:at(4),support:at(6),avoid:at(7)}}
+const HSPIRIT=[["青龍","Green Dragon",1],["明堂","Bright Hall",1],["天刑","Heavenly Punishment",0],["朱雀","Vermilion Bird",0],["金匱","Golden Coffer",1],["天德","Heavenly Virtue",1],["白虎","White Tiger",0],["玉堂","Jade Hall",1],["天牢","Heavenly Prison",0],["玄武","Black Tortoise",0],["司命","Life Keeper",1],["勾陳","Hooked Array",0]];
 const HOURS=["23:00–01:00","01:00–03:00","03:00–05:00","05:00–07:00","07:00–09:00","09:00–11:00","11:00–13:00","13:00–15:00","15:00–17:00","17:00–19:00","19:00–21:00","21:00–23:00"];
 
 const mod=(a,n)=>((a%n)+n)%n;
@@ -470,8 +497,28 @@ function findJie(ms,dir){let a=ms,s0=seg(ms),b=ms;for(let i=0;i<40;i++){b=a+dir*
 function yearMonth(ms,cy,cm){const L=sunLon(ms),Y=(cm<=2&&L>=270&&L<315)?cy-1:cy,ys=mod(Y-4,10),yb=mod(Y-4,12),mi=Math.floor(mod(L-315,360)/30);return{ys,yb,ms:mod((ys%5)*2+2+mi,10),mb:mod(mi+2,12)}}
 function godKey(dm,o){const r=mod((o>>1)-(dm>>1),5),sp=(dm%2)===(o%2);return[["friend","rob"],["eat","hurt"],["iwealth","dwealth"],["kill","off"],["ires","dres"]][r][sp?0:1]}
 function brRel(a,b){if(a===b)return"same";if(mod(a-b,12)===6)return"clash";if((a+b)%12===1)return"harmony";if(a%4===b%4)return"trine";return"none"}
-const WEST=[[1,20,"Aquarius","Air","independent, inventive, idealistic"],[2,19,"Pisces","Water","intuitive, gentle, imaginative"],[3,21,"Aries","Fire","bold, direct, energetic"],[4,20,"Taurus","Earth","steady, sensual, loyal"],[5,21,"Gemini","Air","curious, quick, sociable"],[6,21,"Cancer","Water","caring, protective, sensitive"],[7,23,"Leo","Fire","warm, proud, generous"],[8,23,"Virgo","Earth","precise, helpful, thoughtful"],[9,23,"Libra","Air","fair, charming, diplomatic"],[10,23,"Scorpio","Water","intense, loyal, perceptive"],[11,22,"Sagittarius","Fire","adventurous, honest, optimistic"],[12,22,"Capricorn","Earth","ambitious, patient, disciplined"]];
-function westSign(m,d){let r=WEST[11];for(const w of WEST)if(m>w[0]||(m===w[0]&&d>=w[1]))r=w;if(m===1&&d<20)r=WEST[11];return r}
+/* ---------- Western zodiac ---------- */
+const SIGNS=[["Aries","Fire","bold, direct, energetic"],["Taurus","Earth","steady, sensual, loyal"],["Gemini","Air","curious, quick, sociable"],["Cancer","Water","caring, protective, sensitive"],["Leo","Fire","warm, proud, generous"],["Virgo","Earth","precise, helpful, thoughtful"],["Libra","Air","fair, charming, diplomatic"],["Scorpio","Water","intense, loyal, perceptive"],["Sagittarius","Fire","adventurous, honest, optimistic"],["Capricorn","Earth","ambitious, patient, disciplined"],["Aquarius","Air","independent, inventive, idealistic"],["Pisces","Water","intuitive, gentle, imaginative"]];
+const wsArr=i=>[0,0,SIGNS[i][0],SIGNS[i][1],SIGNS[i][2],i];
+const signAt=lon=>Math.floor(mod(lon,360)/30);
+const rad=x=>x*Math.PI/180;
+function moonLon(ms){const T=(ms/864e5+2440587.5-2451545)/36525;
+  const L=218.3164477+481267.88123421*T,D=rad(297.8501921+445267.1114034*T),M=rad(357.5291092+35999.0502909*T),Mp=rad(134.9633964+477198.8675055*T),F=rad(93.2720950+483202.0175233*T);
+  const t=[[0,0,1,0,6.288774],[2,0,-1,0,1.274027],[2,0,0,0,.658314],[0,0,2,0,.213618],[0,1,0,0,-.185116],[0,0,0,2,-.114332],[2,0,-2,0,.058793],[2,-1,-1,0,.057066],[2,0,1,0,.053322],[2,-1,0,0,.045758],[0,1,-1,0,-.040923],[1,0,0,0,-.03472],[0,1,1,0,-.030383],[2,0,0,-2,.015327],[0,0,1,2,-.012528],[0,0,1,-2,.01098],[4,0,-1,0,.010675],[0,0,3,0,.010034],[4,0,-2,0,.008548],[2,1,-1,0,-.007888],[2,1,0,0,-.006766],[1,0,-1,0,-.005163],[1,1,0,0,.004987],[2,-1,1,0,.004036],[2,0,2,0,.003994]];
+  return mod(L+t.reduce((a,[d,m,mp,f,c])=>a+c*Math.sin(d*D+m*M+mp*Mp+f*F),0),360)}
+function ascendant(ms,lat,lon){const d=ms/864e5+2440587.5-2451545,th=rad(mod(280.46061837+360.98564736629*d+lon,360)),e=rad(23.4393);
+  return mod(Math.atan2(-Math.cos(th),Math.sin(e)*Math.tan(rad(lat))+Math.cos(e)*Math.sin(th))*180/Math.PI+180,360)}
+function westSign(m,d){return wsArr(signAt(sunLon(Date.UTC(2001,m-1,d,12))))}
+/* ---------- Numerology (Pythagorean) ---------- */
+const reduceN=(n,master)=>{while(n>9&&!(master&&(n===11||n===22||n===33)))n=String(n).split("").reduce((a,b)=>a+ +b,0);return n};
+const digits=x=>String(x).split("").filter(c=>/\d/.test(c)).reduce((a,b)=>a+ +b,0);
+function nameNumber(name){const t=(name||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]/g,"");if(!t)return null;return reduceN([...t].reduce((a,c)=>a+((c.charCodeAt(0)-65)%9+1),0),true)}
+const lifePath=dob=>{const[y,m,d]=dob.split("-");return reduceN(reduceN(digits(y))+reduceN(digits(m))+reduceN(digits(d)),true)};
+const personalDay=(dob,y,m,d)=>{const[,bm,bd]=dob.split("-").map(Number);const py=reduceN(reduceN(bm)+reduceN(digits(bd))+reduceN(digits(y)));return reduceN(reduceN(py+m)+reduceN(digits(d)))};
+const NUMTRAIT={1:"leader and self-starter",2:"peacemaker and partner",3:"communicator and creator",4:"builder and organiser",5:"free spirit and adventurer",6:"carer and protector",7:"thinker and seeker",8:"achiever and manager",9:"humanitarian and finisher",11:"intuitive inspirer",22:"master builder",33:"master teacher"};
+const DAYNUM={1:"new beginnings and taking the lead",2:"patience, partnership and diplomacy",3:"self-expression and socialising",4:"hard work and getting organised",5:"change, freedom and surprises",6:"home, family and responsibility",7:"reflection, study and rest",8:"money, power and decisions",9:"finishing, letting go and generosity"};
+const NUMFX={1:[3,0,0,0],2:[0,0,3,0],3:[0,0,2,0],4:[3,0,0,0],5:[0,1,0,0],6:[0,0,2,1],7:[0,0,0,3],8:[0,5,0,0],9:[0,0,1,0]};
+const numGroup=n=>[1,5,7].includes(n)?0:[2,4,8].includes(n)?1:2;
 
 /* Build the natal chart from a profile */
 function buildChart(p){
@@ -507,27 +554,34 @@ function buildChart(p){
     const cur=list.find(x=>age>=x.from&&age<x.to)||null;
     luck={fwd,start,list,cur,age};
   }
-  const ws=westSign(m,d);
   const wk=new Date(Date.UTC(y,m-1,d)).getUTCDay();
-  return{P,dm,dmE,cnt,strong,fav,luck,known,late,ws,wk,yb:P.y[1],db:P.d[1],dob:p.dob};
+  // Western chart: Sun and Moon by real position; Rising needs birth time and the birthplace latitude
+  const sunS=signAt(sunLon(utc)),moonS=signAt(moonLon(utc));
+  const moonSure=known||(signAt(moonLon(utc-12*36e5))===moonS&&signAt(moonLon(utc+12*36e5-6e4))===moonS);
+  const lat=p.lat!==undefined&&p.lat!==null&&p.lat!==""&&isFinite(+p.lat)?+p.lat:null;
+  const asc=known&&lat!==null&&Math.abs(lat)<66?signAt(ascendant(utc,lat,lon)):null;
+  const ws=wsArr(sunS);
+  // Numerology
+  const lp=lifePath(p.dob),ex=nameNumber(p.name);
+  return{P,dm,dmE,cnt,strong,fav,luck,known,late,ws,wk,yb:P.y[1],db:P.d[1],hb:P.h?P.h[1]:null,dob:p.dob,sunS,moonS,moonSure,asc,lat,lp,ex,gender:p.gender||"",name:p.name||""};
 }
 
 /* Read one calendar day against a chart */
 const ADJ={friend:[5,-3,3,4],rob:[3,-12,-2,0],eat:[4,3,8,5],hurt:[6,-4,-6,-3],iwealth:[4,10,3,-3],dwealth:[5,8,2,2],kill:[-6,-6,-5,-8],off:[8,0,4,0],ires:[3,-3,-5,-2],dres:[6,0,3,8]};
 const OFF=[
- ["建","Establish","neutral","A day for setting things up.",["Starting new plans","Meeting superiors","Signing up for courses"],["Moving house","Starting renovations"]],
- ["除","Remove","good","Clear out the old to make room.",["Cleaning and decluttering","Health check-ups","Ending bad habits"],["Weddings","Big celebrations"]],
- ["滿","Full","neutral","Abundance, but beware excess.",["Celebrations","Shopping","Collecting payments"],["Legal disputes","Overeating"]],
- ["平","Balance","neutral","Even, ordinary energy.",["Repairs and maintenance","Routine work","Fair negotiations"],["Long trips","Big launches"]],
- ["定","Stable","good","Things set firmly today.",["Signing contracts","Engagements","Hiring","Planting"],["Lawsuits","Travel"]],
- ["執","Initiate","good","Hold on and take charge.",["Setting goals","Organising finances","Hiring"],["Moving house","Lending money"]],
- ["破","Destruction","bad","Breaking energy. Good only for endings.",["Breaking bad habits","Demolition and clear-outs"],["Weddings","Signing contracts","Opening a business","Travel"]],
- ["危","Danger","good","Proceed with care and it turns out well.",["Prayer and reflection","Careful planning"],["Heights and risky sports","Speculative ventures"]],
- ["成","Success","good","One of the best days in the cycle.",["Launches","Weddings","Contracts","Moving house"],["Lawsuits"]],
- ["收","Receive","neutral","A day to gather and harvest.",["Collecting debts","Buying assets","Enrolling in study"],["Starting a journey","Medical procedures"]],
- ["開","Open","good","Doors open easily.",["Opening a business","Starting a new job","Weddings","Travel"],["Ground-breaking","Funerals"]],
- ["閉","Close","bad","Energy closes in. Turn inward.",["Saving money","Rest and reflection"],["Opening a business","Starting new projects","Travel"]]];
-const PYJ={friend:["Team projects","Lending money"],rob:["Negotiating","Gambling or risky trades"],eat:["Creative work","Overindulging"],hurt:["Brainstorming","Arguing with your boss"],iwealth:["Sales and side deals","Get-rich-quick offers"],dwealth:["Budgeting and paying bills","Cutting corners"],kill:["Exercise and hard tasks","Confrontations"],off:["Interviews and paperwork","Breaking rules"],ires:["Study and research","Big purchases"],dres:["Asking for help","Procrastinating"]};
+ ["建","Establish","neutral","A day for setting things up.",["Starting new plans","Meeting teachers or bosses","Signing up for classes"],["Moving house","Big room makeovers"]],
+ ["除","Remove","good","Clear out the old to make room.",["Cleaning and decluttering","Health check-ups","Ending bad habits"],["Big parties","Making big promises"]],
+ ["滿","Full","neutral","Plenty around, but beware excess.",["Celebrations","Shopping","Asking for what you're owed"],["Arguing over who's right","Overeating"]],
+ ["平","Balance","neutral","Even, ordinary energy.",["Fixing things","Routine study or work","Fair negotiations"],["Long trips","Big launches"]],
+ ["定","Stable","good","Things set firmly today.",["Making big commitments","Making plans official","Joining a team or club","Planting"],["Picking fights","Travel"]],
+ ["執","Initiate","good","Hold on and take charge.",["Setting goals","Organising your money","Choosing teammates"],["Moving house","Lending things you need back"]],
+ ["破","Destruction","bad","Breaking energy. Good only for endings.",["Breaking bad habits","Big clear-outs"],["Big celebrations","Making big commitments","Launching something new","Travel"]],
+ ["危","Danger","good","Proceed with care and it turns out well.",["Quiet reflection","Careful planning"],["Risky stunts and extreme sports","Risky bets with money"]],
+ ["成","Success","good","One of the best days in the cycle.",["Launching something new","Celebrations","Making big commitments","Moving house"],["Picking fights"]],
+ ["收","Receive","neutral","A day to gather and harvest.",["Asking for what you're owed","Saving up for something","Enrolling in a course"],["Starting a journey","Elective procedures, if the date is yours to pick"]],
+ ["開","Open","good","Doors open easily.",["Launching something new","Starting a new job or class","Celebrations","Travel"],["Breaking ground on big projects","Dwelling on the past"]],
+ ["閉","Close","bad","Energy closes in. Turn inward.",["Saving money","Rest and reflection"],["Launching something new","Starting new projects","Travel"]]];
+const PYJ={friend:["Team projects","Lending money or things"],rob:["Negotiating","Risky bets or impulse buys"],eat:["Creative work","Overindulging"],hurt:["Brainstorming","Arguing with your boss"],iwealth:["Side projects and selling things","Get-rich-quick offers"],dwealth:["Budgeting and tidying your money","Cutting corners"],kill:["Exercise and hard tasks","Confrontations"],off:["Interviews, tests and paperwork","Breaking rules"],ires:["Study and research","Big purchases"],dres:["Asking for help","Procrastinating"]};
 const MOONFX={"New Moon":[1,3,0,0,-1,"Setting intentions","Rushing results","Best for planting seeds, not harvesting."],"Waxing Crescent":[1,3,3,0,0,"Starting small","Giving up early","Growing energy, good for first steps."],"First Quarter":[0,2,2,0,-2,"Pushing through obstacles","Overcommitting","Effort pays, but watch for strain."],"Waxing Gibbous":[2,4,3,1,0,"Refining your work","Last-minute changes","Building toward results. Career and money lean up."],"Full Moon":[2,0,0,6,-4,"Celebrating","Emotional showdowns","Feelings run high. Love is lit, but rest more."],"Waning Gibbous":[0,0,-1,2,2,"Sharing what you know","Impulse buys","Good for sharing and finishing, less for launching."],"Last Quarter":[-1,-2,-2,0,2,"Decluttering","Starting big projects","Release what isn't working."],"Waning Crescent":[-2,-3,-2,0,4,"Rest","Launching","Low tide. Rest and recharge."]};
 const REM={friend:1,rob:1,eat:4,hurt:4,iwealth:0,dwealth:0,kill:4,off:4,ires:1,dres:2};
 function readDay(ch,y,m,d){
@@ -536,13 +590,72 @@ function readDay(ch,y,m,d){
   const key=godKey(ch.dm,ts);
   const rY=brRel(tb,ch.yb),rD=brRel(tb,ch.db);
   const RV={same:3,clash:-14,harmony:10,trine:7,none:0};
-  let sc=55+(ch.fav.includes(tE)?14:-9)+(ch.fav.includes(tbE)?7:-4)+RV[rY]+Math.round(RV[rD]*.7);
-  if(ch.luck&&ch.luck.cur)sc+=ch.fav.includes(ch.luck.cur.s>>1)?4:-2;
+  let sc=61+(ch.fav.includes(tE)?14:-9)+(ch.fav.includes(tbE)?7:-4)+RV[rY]+Math.round(RV[rD]*.7);
+  if(ch.luck&&ch.luck.cur)sc+=ch.fav.includes(ch.luck.cur.s>>1)?1:-1;
   if(key==="kill")sc-=4;if(key==="dres"||key==="eat")sc+=3;
   const off=OFF[mod(tb-ym.mb,12)];sc+=off[2]==="good"?4:off[2]==="bad"?-6:0;
   const mn=moon(noon),mf=MOONFX[mn.name];sc+=mf[0];
+  /* ---- Personal signals: one per input, each with its own effect ---- */
+  const AM=[0,0,0,0],sig=[];let gl="";
+  const add=(src,txt,fx,am)=>{sc+=fx;if(am)am.forEach((v,i)=>AM[i]+=v);sig.push({src,txt,fx})};
+  // Birth date, Chinese animals (already part of the base score)
+  const RT={same:"is your own animal, so your traits are amplified",clash:"clashes with",harmony:"forms a Six Harmony with",trine:"is in the same Three Harmony group as",none:"is neutral to"};
+  const yTxt=rY==="same"?`Today's ${B[tb][1]} is your birth-year animal, so your traits are amplified, the good and the stubborn alike.`:`Today's ${B[tb][1]} ${RT[rY]} your ${B[ch.yb][1]} birth year.`;
+  const dTxt=rD==="none"||ch.db===ch.yb?"":rD==="same"?` It also matches your day animal.`:` It ${RT[rD]} your ${B[ch.db][1]} day animal.`;
+  const tip=(rY==="clash"||rD==="clash")?" Keep plans flexible and double-check details.":(rY==="harmony"||rD==="harmony")?" People respond warmly, so it's a good day to ask a favour.":(rY==="trine"||rD==="trine")?" Allies and good timing are on your side.":"";
+  sig.push({src:"Birth date",txt:yTxt+dTxt+tip,fx:RV[rY]+Math.round(RV[rD]*.7)});
+  // Birth date, Western: today's Moon against your Sun sign
+  const mT=signAt(moonLon(noon)),dist=mod(mT-ch.sunS,12),sN=SIGNS[ch.sunS][0],mN=SIGNS[mT][0];
+  if(dist===0)add("Birth date",`The Moon is in your sign, ${sN}. You feel more like yourself, and other people notice you.`,2,[1,0,1,1]);
+  else if(dist===4||dist===8)add("Birth date",`The Moon in ${mN} flows with your ${sN} Sun, the most supportive angle there is. Trust your instincts today.`,4,[1,1,2,1]);
+  else if(dist===2||dist===10)add("Birth date",`The Moon in ${mN} is friendly to your ${sN} Sun. Conversations and small favours go smoothly.`,2,[1,0,1,0]);
+  else if(dist===3||dist===9)add("Birth date",`The Moon in ${mN} squares your ${sN} Sun. Moods and plans may rub, so pause before reacting.`,-3,[-1,0,-1,-1]);
+  else if(dist===6)add("Birth date",`The Moon in ${mN} is opposite your ${sN} Sun. Other people take the spotlight, so listen and meet halfway.`,-1,[0,0,3,0]);
+  else add("Birth date",`The Moon in ${mN} sits quietly for your ${sN} Sun. A low-key day emotionally.`,0);
+  // Birth time: your birth-hour animal
+  if(ch.hb!==null){const r=brRel(tb,ch.hb),hA=B[ch.hb][1];
+    if(r==="harmony")add("Birth time",`Today's ${B[tb][1]} pairs with your ${hA} birth hour. Private plans and your inner circle get extra support.`,3,[1,0,2,0]);
+    else if(r==="trine")add("Birth time",`Today's ${B[tb][1]} works with your ${hA} birth hour. Plans with people close to you come together.`,2,[1,0,1,0]);
+    else if(r==="clash")add("Birth time",`Today's ${B[tb][1]} clashes with your ${hA} birth hour. Keep evening plans simple and be gentle with family.`,-4,[0,0,-2,-2]);
+    else if(r==="same")add("Birth time",`Today repeats your ${hA} birth-hour animal. Your instincts are sharp, so follow them.`,1,[1,0,0,0]);
+    else add("Birth time",`Your ${hA} birth hour is quiet today. The ${hA} hours, ${HOURS[ch.hb]}, are still your personal power time.`,0);
+  }else sig.push({src:"Birth time",txt:"Add your birth time in your profile to unlock your birth-hour animal and Rising sign.",fx:0,miss:1});
+  // Birthplace (with time): Rising sign and the house today's Moon lights up
+  if(ch.asc!==null){const h=mod(mT-ch.asc,12)+1;
+    const HS={1:["you, your image and fresh starts",[0,0,0,3]],2:["money and possessions",[0,5,0,0]],3:["messages, errands and short trips",[2,0,0,0]],4:["home and family",[0,0,1,2]],5:["romance, fun and creativity",[0,0,6,0]],6:["daily work and health routines",[2,0,0,4]],7:["partners and one-to-one deals",[0,1,5,0]],8:["shared money, debts and deep talks",[0,3,1,0]],9:["learning, travel and big ideas",[2,0,0,0]],10:["study, career and reputation",[6,0,0,0]],11:["friends, groups and future plans",[1,0,2,0]],12:["rest, reflection and what's behind the scenes",[-3,0,0,3]]};
+    const HFX={1:1,2:1,3:0,4:0,5:1,6:0,7:1,8:-1,9:1,10:2,11:1,12:-1};
+    add("Birthplace",`With ${SIGNS[ch.asc][0]} rising (you come across as ${SIGNS[ch.asc][2]}), today's Moon lights up your zone of ${HS[h][0]} (${h}${h===1?"st":h===2?"nd":h===3?"rd":"th"} house).`,HFX[h],HS[h][1]);
+  }else if(ch.hb!==null)sig.push({src:"Birthplace",txt:"We couldn't pin down your birthplace's latitude, so your Rising sign is missing. Re-enter the place in your profile.",fx:0,miss:1});
+  // Name: numerology
+  const pd=personalDay(ch.dob,y,m,d);
+  if(ch.ex){const exR=reduceN(ch.ex);
+    if(exR===pd)add("Name",`Today is a personal ${pd} day for you: ${DAYNUM[pd]}. It matches your name number ${ch.ex}, so the day really suits you.`,3,NUMFX[pd]);
+    else if(numGroup(exR)===numGroup(pd))add("Name",`Today is a personal ${pd} day: ${DAYNUM[pd]}. It harmonises with your name number ${ch.ex} (${NUMTRAIT[ch.ex]}).`,2,NUMFX[pd]);
+    else add("Name",`Today is a personal ${pd} day: ${DAYNUM[pd]}. Your name number ${ch.ex} (${NUMTRAIT[ch.ex]}) pulls another way, so balance the two.`,-1,NUMFX[pd]);
+  }else sig.push({src:"Name",txt:`Today is a personal ${pd} day: ${DAYNUM[pd]}. Write your name in English letters in your profile to get your name number too.`,fx:0,miss:1});
+  // Gender: only traditional mechanics (partner star, children-and-legacy star, luck-cycle direction). Effect on the score is capped at ±1.
+  const L=ch.luck&&ch.luck.cur,lt=L?`${S[L.s][1]} ${B[L.b][1]}`:"";
+  const wealthDay=key==="iwealth"||key==="dwealth",officerDay=key==="off"||key==="kill";
+  if(ch.gender==="male"||ch.gender==="female"){
+    const M=ch.gender==="male",who=M?"a man":"a woman";
+    const mine=M?wealthDay:officerDay,kids=M?officerDay:(key==="eat"||key==="hurt");
+    const parts=[];let fx=0;const am=[0,0,0,0];
+    /* Your 10-year luck period (its direction comes from gender), read against today's element */
+    const P=L||{s:ch.P.m[0],b:ch.P.m[1]},pName=L?`${lt} 10-year luck period`:`childhood pillar (${S[P.s][1]} ${B[P.b][1]}), which stands in until your first luck period`;
+    const Le=P.s>>1,rel5=mod(tE-Le,5);
+    parts.push([`Today echoes your ${pName}, so its ${E[Le].n} theme of ${E[Le].trait} is loud.`,`Your ${pName} feeds today's ${E[tE].n}, so effort turns into visible results.`,`Your ${pName} keeps today's ${E[tE].n} in check. Expect steady progress and no big surprises.`,`Today's ${E[tE].n} pushes against your ${pName}. Don't force long-term decisions today.`,`Today's ${E[tE].n} recharges your ${pName}. A good day to invest in long-term plans.`][rel5]);
+    fx+=rel5===4?1:rel5===3?-1:0;am[1]+=rel5===1?2:rel5===3?-1:0;am[0]+=rel5===4?2:0;
+    const lr=brRel(tb,P.b);
+    if(lr==="clash"){parts.push(`Today's ${B[tb][1]} also clashes with it, so hold steady.`);fx-=1;am[0]-=1}
+    else if(lr==="harmony"||lr==="trine"){parts.push(`Today's ${B[tb][1]} also ${lr==="harmony"?"combines":"works"} with it.`);fx+=1;am[0]+=1}
+    /* Partner and children stars, which differ by gender */
+    if(mine){gl=`As ${who}, today carries your partner star, so attraction is easier to spark.`;parts.push(`As ${who}, your partner star (${M?"Wealth":"Officer"}) is active, so relationships are highlighted.`);fx+=1;am[2]+=4}
+    else if(kids){gl="Today also carries your children-and-legacy star, so time with young people, or nurturing something you'll hand on, feels meaningful.";parts.push(`As ${who}, your children-and-legacy star (${M?"Officer":"Output"}) is active, so it's a good day for family time and mentoring.`+(!M&&key==="hurt"?" It rubs against your partner star, so choose gentle words at home.":""));am[2]+=2;am[3]+=1}
+    else gl=`Your partner star (${M?"Wealth":"Officer"}) is quiet today, so relationships follow the day's general mood.`;
+    add("Gender",parts.join(" "),Math.max(-1,Math.min(1,fx)),am);
+  }
   sc=Math.max(18,Math.min(97,sc));
-  const areas=ADJ[key].map((a,i)=>Math.max(10,Math.min(99,sc+a+mf[i+1])));
+  const areas=ADJ[key].map((a,i)=>Math.max(10,Math.min(99,sc+a+mf[i+1]+AM[i])));
   const yi=off[4].map(t=>[t,0]).concat([[PYJ[key][0],1],[mf[5],2]]);
   const ji=off[5].map(t=>[t,0]).concat([[PYJ[key][1],1],[mf[6],2]]);
   if(rY==="clash")ji.push(["Major decisions",1]);if(rD==="clash")ji.push(["Long trips",1]);
@@ -555,11 +668,24 @@ function readDay(ch,y,m,d){
   /* Daily god directions by day stem (喜神 joy, 財神 wealth) */
   const joy=["Northeast","Northwest","Southwest","South","Southeast"][ts%5];
   const wealth=["Northeast","Northeast","Southwest","Southwest","North","North","East","East","South","South"][ts];
-  const hrs=HOURS.map((t,hb)=>{const hs=mod((ts%5)*2+hb,10);let v=0;const r=brRel(hb,ch.db);v+=r==="harmony"?3:r==="trine"?2:r==="clash"?-5:0;if(brRel(hb,ch.yb)==="clash")v-=2;if(ch.fav.includes(B[hb][2]))v+=2;if(ch.fav.includes(hs>>1))v+=1;return{hb,t,v}});
+  /* Hours: the almanac's Yellow Path hours (黃道吉時) for this day, ranked for you.
+     The Green Dragon starts at a different hour depending on the day's branch; the 12 hour-spirits follow in order. */
+  const dragon=mod(8+2*(tb%6),12);
+  const SPB=[3,1,0,0,3,2,0,2,0,0,1,0];
+  const hrs=HOURS.map((t,hb)=>{const sp=mod(hb-dragon,12),yellow=HSPIRIT[sp][2],hs=mod((ts%5)*2+hb,10),awake=hb>=3&&hb<=10;
+    let v=(yellow?10:0)+SPB[sp]+(awake?0:-20);const r=brRel(hb,ch.db);v+=r==="harmony"?2:r==="trine"?1:r==="clash"?-6:0;if(brRel(hb,ch.yb)==="clash")v-=3;
+    if(ch.fav.includes(B[hb][2]))v+=1;if(ch.fav.includes(hs>>1))v+=1;
+    if(ch.hb!==null){const rh=brRel(hb,ch.hb);v+=rh==="harmony"||rh==="same"?2:rh==="trine"?1:0}
+    if(brRel(hb,tb)==="clash")v-=8;
+    v+=mod(ti*5+hb*7+(ch.dm||0),11)*.01;
+    return{hb,t,v,sp,yellow}});
   const sorted=[...hrs].sort((a,b)=>b.v-a.v);
-  const good=sorted.slice(0,3).map(x=>x.hb),bad=hrs.filter(x=>brRel(x.hb,ch.db)==="clash").map(x=>x.hb);
-  const sun=westSign(m,d);
-  return{ti,ts,tb,tE,tbE,ym,key,rY,rD,sc,areas,off,mn,mf,yi,ji,le,le2,av,fitL,fitS,badA,joy,wealth,good,bad,sun,wk:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
+  let good=sorted.filter(x=>x.yellow&&x.v>0).slice(0,3).map(x=>x.hb);if(!good.length)good=[sorted[0].hb];
+  /* careful: the hour that clashes today's branch, plus a Black Path hour that also clashes your own day animal */
+  const bad=[mod(tb+6,12),...hrs.filter(x=>!x.yellow&&brRel(x.hb,ch.db)==="clash"&&x.hb!==mod(tb+6,12)).map(x=>x.hb)];
+  const hourInfo=hb=>HSPIRIT[mod(hb-dragon,12)];
+  const sun=wsArr(signAt(sunLon(noon)));
+  return{hourInfo,gl,sig,pd,mT,ti,ts,tb,tE,tbE,ym,key,rY,rD,sc,areas,off,mn,mf,yi,ji,le,le2,av,fitL,fitS,badA,joy,wealth,good,bad,sun,wk:new Date(Date.UTC(y,m-1,d)).getUTCDay()};
 }
 /* ---------- Daily extras: card imagery, sky, special days ---------- */
 const SIMG=[["Tall Tree","Grow toward the light; one honest inch of progress is enough."],["Climbing Vine","Bend, don't break. The flexible path finds the way around."],["Rising Sun","Be seen. Warmth given freely comes back to you."],["Candle Flame","A small, steady light beats a bonfire. Focus your attention."],["Mountain","Stand firm and let others come to you."],["Garden Soil","Tend what is already planted before you sow something new."],["Iron Axe","Cut cleanly. One clear decision frees a lot of energy."],["Polished Jewel","Refine the details; quality speaks louder today."],["Open Sea","Think big and move with the current, not against it."],["Gentle Rain","Quiet influence works. A kind word soaks in deeply."]];
@@ -578,7 +704,8 @@ function dayExtras(ch,y,m,d,tzMin,name){
   const ti=dayIdx(y,m,d),ts=ti%10,tb=ti%12;
   const [by,bm,bd]=ch.dob.split("-").map(Number);
   const special=[];
-  if(bm===m&&bd===d)special.push(["Happy birthday!","A new personal year begins. Today's reading carries extra weight for the year ahead."]);
+  const leap=yy=>(yy%4===0&&yy%100!==0)||yy%400===0;
+  if((bm===m&&bd===d)||(bm===2&&bd===29&&m===2&&d===28&&!leap(y)))special.push(["Happy birthday!","A new personal year begins. Today's reading carries extra weight for the year ahead."]);
   if(ts===ch.P.d[0]&&tb===ch.P.d[1])special.push(["Pillar return","Today's pillar is the same as your birth-day pillar, which happens once every 60 days. A powerful day to restart a habit or launch something personal."]);
   if(mod(tb-ch.P.y[1],12)===6)special.push(["Clash day","Today's animal clashes with your birth year. Keep plans flexible and double-check travel and contracts."]);
   if(termToday)special.push([`${termToday[1]} (${termToday[0]})`,"A new solar term begins today, and the season's energy shifts. A good moment to reset routines."]);
@@ -586,7 +713,10 @@ function dayExtras(ch,y,m,d,tzMin,name){
   const seed=hashStr(`${y}-${m}-${d}|${name}|${ch.dob}`);
   return{termToday,cur,next,toNext,moon:mn,special,word:WORDS[seed%WORDS.length],stemImg:SIMG[ts],brImg:BIMG[tb],no:ti+1};
 }
-if(typeof module!=="undefined")module.exports={taksa,buildChart,readDay,dayIdx,yearMonth,S,B,E,sunLon,findJie,dayExtras,moon};
+/* Lucky numbers: the day's element number (He Tu pair, picked by the day stem's yang/yin), your numerology personal day, and the two combined */
+const HETU=[[3,8],[2,7],[5,10],[4,9],[1,6]];
+function luckyNums(day){const el=HETU[day.le][day.ts%2],combo=day.pd*10+el%10;return{el,pd:day.pd,combo,list:[...new Set([el,day.pd,combo])]}}
+if(typeof module!=="undefined")module.exports={hashStr,luckyNums,moonLon,ascendant,sunLon,nameNumber,lifePath,personalDay,taksa,buildChart,readDay,dayIdx,yearMonth,S,B,E,sunLon,findJie,dayExtras,moon};
 </script>
 
 <script>
@@ -615,17 +745,17 @@ const EMAILJS={publicKey:"",serviceId:"",templateId:""};
 
 const THAI=[["Sunday","Red","#d62828"],["Monday","Yellow","#f2c500"],["Tuesday","Pink","#ee6fa6"],["Wednesday","Green","#2f9e44"],["Thursday","Orange","#f08c00"],["Friday","Light blue","#5bb6f0"],["Saturday","Purple","#7b3fb0"]];
 const GOD={
- friend:{zh:"比肩",en:"Friend",head:"A day among equals",lead:"Today carries your own element at your own polarity. Your confidence is strong and you feel like yourself. The catch is that everyone else does too.",work:"Good for teamwork with peers and for pushing your own ideas. Expect people to hold their ground as firmly as you do.",money:"Steady, not lucky. Split costs fairly and avoid lending on impulse.",love:"Easy companionship. Be a partner rather than a rival when opinions differ.",health:"Energy runs high. Use it through exercise rather than stubbornness.",dos:"Work alongside a friend, start something you've been putting off, trust your own judgement.",donts:"Turn every disagreement into a contest, or refuse help just to prove a point."},
- rob:{zh:"劫財",en:"Rob Wealth",head:"Competition sharpens you",lead:"Your element returns at the opposite polarity. It feels like a sibling: supportive, but also competing for the same thing. Drive is high and so is impulsiveness.",work:"Good for bold pitches, negotiation and sales. Guard credit for your work and keep agreements in writing.",money:"The classic \"watch your wallet\" day. Avoid gambling, risky trades and generous loans.",love:"Passionate, but jealousy can flare. Say what you need plainly.",health:"You may push too hard. Pace physical effort and cool your temper.",dos:"Compete cleanly, network, make the brave ask.",donts:"Spend to impress, take big financial risks, or argue over small stakes."},
- eat:{zh:"食神",en:"Eating God",head:"An easy, creative flow",lead:"Your element flows into today's. This is the gentlest form of self-expression: ideas come easily and pleasure counts.",work:"Excellent for writing, design, teaching and anything you make with your hands. Present work rather than defending it.",money:"Good for earning through talent and skill. Small treats are fine.",love:"Warm, playful and generous. A good day for a date or a shared meal.",health:"Enjoy food but don't overindulge. Rest comes easily.",dos:"Create, cook, share what you know, enjoy something simple.",donts:"Drift into laziness, or overeat because the mood is good."},
- hurt:{zh:"傷官",en:"Hurting Officer",head:"Brilliant, outspoken, a little rebellious",lead:"Your element pours into today's at the opposite polarity. Wit and originality peak, and so does the urge to break rules or speak too sharply.",work:"Great for innovation, problem-solving and performance. Be careful with criticism of bosses or rules.",money:"Clever ideas, but they're not the same as cash. Don't sign anything hastily.",love:"Charming but sharp-tongued. Think twice before the cutting remark.",health:"Nervous energy. Breathe, walk, and avoid draining yourself.",dos:"Pitch the unconventional idea, perform, solve the hard problem.",donts:"Argue with authority, overpromise, or send the angry message."},
- iwealth:{zh:"偏財",en:"Indirect Wealth",head:"Opportunity is in the air",lead:"Your element controls today's at the same polarity. You feel in command of resources and open to unexpected chances.",work:"Good for deals, side projects, networking and decisive action on opportunities.",money:"Windfalls and sales are possible. Take calculated risks only, and never with money you can't lose.",love:"Sociable and generous. You may meet someone interesting while out.",health:"You'll be busy and tempted to skip meals and sleep. Don't.",dos:"Follow up a lead, travel, be generous socially.",donts:"Chase quick money, or spread yourself across too many plans."},
- dwealth:{zh:"正財",en:"Direct Wealth",head:"Steady effort, real reward",lead:"Your element controls today's at the opposite polarity. This is earned, practical success, where diligence pays.",work:"Ideal for budgeting, admin, closing tasks and patient execution.",money:"Good for saving, planning, paying bills and sensible purchases.",love:"Show love through reliability: keep promises, do the practical thing.",health:"Stable. Keep a regular routine.",dos:"Finish what you started, review your finances, keep your word.",donts:"Cut corners, or be so careful you miss the human side."},
- kill:{zh:"七殺",en:"Seven Killings",head:"Pressure that forges you",lead:"Today's element controls yours at the same polarity. This is the most intense form of pressure: challenges, deadlines, someone pushing you. Met with courage, it builds strength.",work:"Hard tasks, crises and strong personalities may come up. Act decisively and stay disciplined.",money:"Not the day for risk. Protect what you have.",love:"Tension is possible. Choose calm over control.",health:"Stress builds up in the body. Train, stretch and sleep early.",dos:"Face the hard thing first, set boundaries, exercise.",donts:"React with anger, take reckless chances, or confront out of pride."},
- off:{zh:"正官",en:"Direct Officer",head:"Structure, duty and recognition",lead:"Today's element shapes yours at the opposite polarity. This is fair authority: rules, reputation and responsibility. The day rewards doing things properly.",work:"Good for meetings with seniors, official paperwork, interviews and showing reliability.",money:"Conservative choices win. Pay what you owe and read the fine print.",love:"Commitment and respect matter today. A good day for serious talks.",health:"Mild strain from obligations. Keep things orderly and make time to relax.",dos:"Be punctual, follow process, ask for the formal approval.",donts:"Break rules, gossip, or dodge a responsibility."},
- ires:{zh:"偏印",en:"Indirect Resource",head:"Intuition and unusual insight",lead:"Today's element feeds yours at the same polarity. Support comes in unusual forms: intuition, odd sources, solitary study. Your mind turns inward.",work:"Good for research, strategy, spiritual or technical study, and working alone.",money:"Fine for planning and poor for selling. Hold off on big purchases.",love:"You may want space. Explain that it's not about them.",health:"Overthinking can steal sleep. Write things down, meditate, take a walk.",dos:"Study something niche, trust a hunch, take quiet time.",donts:"Isolate completely, or let suspicion run unchecked."},
- dres:{zh:"正印",en:"Direct Resource",head:"Support arrives",lead:"Today's element nourishes yours at the opposite polarity. This is the classic mentor energy: help, learning, rest and protection come to you.",work:"Ask for guidance, learn, get certified, consult elders or experts.",money:"Neutral. Support is more likely to come as help than as cash.",love:"Nurturing and kind. A good day for family and caring gestures.",health:"Restorative. Lean into recovery and good sleep.",dos:"Ask for help, learn, rest, thank a mentor.",donts:"Become passive, or wait for others to do everything."}};
-const FOCUS={work:["Work","Career"],money:["Wealth","Wealth"],love:["Love and people","Love"],health:["Health and energy","Health"]};
+ friend:{tr:"Friend",zh:"比肩",en:"Friend",head:"A day among equals",lead:"Today carries your own element at your own polarity. Your confidence is strong and you feel like yourself. The catch is that everyone else does too.",work:"Good for teamwork with peers and for pushing your own ideas. Expect people to hold their ground as firmly as you do.",money:"Steady, not lucky. Split costs fairly and avoid lending on impulse.",love:"Easy companionship. Be a partner rather than a rival when opinions differ.",health:"Energy runs high. Use it through exercise rather than stubbornness.",dos:"Work alongside a friend, start something you've been putting off, trust your own judgement.",donts:"Turn every disagreement into a contest, or refuse help just to prove a point."},
+ rob:{tr:"Rob Wealth",zh:"劫財",en:"Rivalry",head:"Competition sharpens you",lead:"Your element returns at the opposite polarity. It feels like a sibling: supportive, but also competing for the same thing. Drive is high and so is impulsiveness.",work:"Good for bold pitches, negotiation and sales. Guard credit for your work and keep agreements in writing.",money:"The classic \"watch your wallet\" day. Avoid risky bets, impulse buys and big loans to friends.",love:"Passionate, but jealousy can flare. Say what you need plainly.",health:"You may push too hard. Pace physical effort and cool your temper.",dos:"Compete cleanly, network, make the brave ask.",donts:"Spend to impress, take big financial risks, or argue over small stakes."},
+ eat:{tr:"Eating God",zh:"食神",en:"Creative",head:"An easy, creative flow",lead:"Your element flows into today's. This is the gentlest form of self-expression: ideas come easily and pleasure counts.",work:"Excellent for writing, design, teaching and anything you make with your hands. Present work rather than defending it.",money:"Good for earning through talent and skill. Small treats are fine.",love:"Warm, playful and generous. A good day for a date or a shared meal.",health:"Enjoy food but don't overindulge. Rest comes easily.",dos:"Create, cook, share what you know, enjoy something simple.",donts:"Drift into laziness, or overeat because the mood is good."},
+ hurt:{tr:"Hurting Officer",zh:"傷官",en:"Rebel",head:"Brilliant, outspoken, a little rebellious",lead:"Your element pours into today's at the opposite polarity. Wit and originality peak, and so does the urge to break rules or speak too sharply.",work:"Great for innovation, problem-solving and performance. Be careful how you criticise teachers, bosses or rules.",money:"Clever ideas, but they're not the same as cash. Don't sign anything hastily.",love:"Charming but sharp-tongued. Think twice before the cutting remark.",health:"Nervous energy. Breathe, walk, and avoid draining yourself.",dos:"Pitch the unconventional idea, perform, solve the hard problem.",donts:"Argue with authority, overpromise, or send the angry message."},
+ iwealth:{tr:"Indirect Wealth",zh:"偏財",en:"Opportunity",head:"Opportunity is in the air",lead:"Your element controls today's at the same polarity. You feel in command of resources and open to unexpected chances.",work:"Good for deals, side projects, networking and decisive action on opportunities.",money:"Windfalls and sales are possible. Take calculated risks only, and never with money you can't lose.",love:"Sociable and generous. You may meet someone interesting while out.",health:"You'll be busy and tempted to skip meals and sleep. Don't.",dos:"Follow up a lead, travel, be generous socially.",donts:"Chase quick money, or spread yourself across too many plans."},
+ dwealth:{tr:"Direct Wealth",zh:"正財",en:"Steady reward",head:"Steady effort, real reward",lead:"Your element controls today's at the opposite polarity. This is earned, practical success, where diligence pays.",work:"Ideal for budgeting, admin, closing tasks and patient execution.",money:"Good for saving, planning, paying bills and sensible purchases.",love:"Show love through reliability: keep promises, do the practical thing.",health:"Stable. Keep a regular routine.",dos:"Finish what you started, review your finances, keep your word.",donts:"Cut corners, or be so careful you miss the human side."},
+ kill:{tr:"Seven Killings",zh:"七殺",en:"Pressure",head:"Pressure that forges you",lead:"Today's element controls yours at the same polarity. This is the most intense form of pressure: challenges, deadlines, someone pushing you. Met with courage, it builds strength.",work:"Hard tasks, crises and strong personalities may come up. Act decisively and stay disciplined.",money:"Not the day for risk. Protect what you have.",love:"Tension is possible. Choose calm over control.",health:"Stress builds up in the body. Train, stretch and sleep early.",dos:"Face the hard thing first, set boundaries, exercise.",donts:"React with anger, take reckless chances, or confront out of pride."},
+ off:{tr:"Direct Officer",zh:"正官",en:"Structure",head:"Structure, duty and recognition",lead:"Today's element shapes yours at the opposite polarity. This is fair authority: rules, reputation and responsibility. The day rewards doing things properly.",work:"Good for meetings with teachers or seniors, tests, official paperwork and showing you are reliable.",money:"Conservative choices win. Pay what you owe and read the fine print.",love:"Commitment and respect matter today. A good day for serious talks.",health:"Mild strain from obligations. Keep things orderly and make time to relax.",dos:"Be punctual, follow process, ask for the formal approval.",donts:"Break rules, gossip, or dodge a responsibility."},
+ ires:{tr:"Indirect Resource",zh:"偏印",en:"Intuition",head:"Intuition and unusual insight",lead:"Today's element feeds yours at the same polarity. Support comes in unusual forms: intuition, odd sources, solitary study. Your mind turns inward.",work:"Good for research, strategy, spiritual or technical study, and working alone.",money:"Fine for planning and poor for selling. Hold off on big purchases.",love:"You may want space. Explain that it's not about them.",health:"Overthinking can steal sleep. Write things down, meditate, take a walk.",dos:"Study something niche, trust a hunch, take quiet time.",donts:"Isolate completely, or let suspicion run unchecked."},
+ dres:{tr:"Direct Resource",zh:"正印",en:"Support",head:"Support arrives",lead:"Today's element nourishes yours at the opposite polarity. This is the classic mentor energy: help, learning, rest and protection come to you.",work:"Ask for guidance, learn, get certified, consult elders or experts.",money:"Neutral. Support is more likely to come as help than as cash.",love:"Nurturing and kind. A good day for family and caring gestures.",health:"Restorative. Lean into recovery and good sleep.",dos:"Ask for help, learn, rest, thank a mentor.",donts:"Become passive, or wait for others to do everything."}};
+const FOCUS={work:["Study and work","Study & work"],money:["Money","Money"],love:["Love and people","Love"],health:["Health and energy","Health"]};
 const FKEYS=["work","money","love","health"];
 const ASK=["What would you do today if you trusted yourself fully?","Which small task, finished today, would lighten tomorrow?","Who deserves a word of thanks from you today?","What are you holding onto that you could set down?","Where can you be patient instead of right?","What does your body need from you this evening?","Which conversation have you been postponing?","What would make today feel well spent?","What can you simplify before the day ends?","Where can you give without keeping score?","What are you quietly proud of this week?","What is one thing you can learn before bed?"];
 const REL={same:"is your own animal (本命). Your traits are amplified, the good and the stubborn alike.",clash:"clashes (六沖). Expect a few disruptions or changes of plan, and stay flexible. Avoid major signings if you can.",harmony:"forms a Six Harmony (六合). Cooperation comes easily and people respond warmly. A good day to ask a favour.",trine:"is in the same Three Harmony group (三合). Allies and good timing are on your side.",none:"is neutral. No special clash or harmony."};
@@ -659,14 +789,14 @@ async function resolvePlace(place,dob,time){
     if(rs.length){
       const rest=place.toLowerCase().split(",").slice(1).map(x=>x.trim()).filter(Boolean);
       const hit=rs.find(x=>rest.some(w=>[x.country,x.admin1,x.country_code].filter(Boolean).some(v=>v.toLowerCase().startsWith(w))))||rs[0];
-      return{lon:+hit.longitude.toFixed(2),tz:tzOffsetAt(hit.timezone,y,m,d,hh,mm),loc:[hit.name,hit.admin1,hit.country].filter(Boolean).join(", "),zone:hit.timezone,src:"found"};
+      return{lon:+hit.longitude.toFixed(2),lat:+hit.latitude.toFixed(2),tz:tzOffsetAt(hit.timezone,y,m,d,hh,mm),loc:[hit.name,hit.admin1,hit.country].filter(Boolean).join(", "),zone:hit.timezone,src:"found"};
     }
   }catch(e){}
   const key=place.toLowerCase().split(",")[0].trim();
   const c=CITIES.find(c=>c[0].toLowerCase().split(",")[0].replace(/\s*\(.*\)/,"")===key)||CITIES.find(c=>c[0].toLowerCase().includes(key)&&key.length>3);
-  if(c)return{lon:c[1],tz:c[2],loc:c[0],src:"list"};
+  if(c)return{lon:c[1],tz:c[2],lat:c[3],loc:c[0],src:"list"};
   const tz=-new Date(y,m-1,d,hh,mm).getTimezoneOffset()/60;
-  return{lon:tz*15,tz,loc:place,src:"device"};
+  return{lon:tz*15,tz,lat:null,loc:place,src:"device"};
 }
 let profile=store.get(),chart=null,view=new Date(),day=null,summary="";
 
@@ -675,9 +805,9 @@ const dlg=$("onb");
 function openDlg(){
   const p=profile||{};
   $("pName").value=p.name||"";{const[a,b,c]=(p.dob||"--").split("-");$("pYear").value=a?String(+a):"";$("pMonth").value=b?String(+b):"";$("pDay").value=c?String(+c):""}$("pTime").value=p.time||"";$("pNoTime").checked=!!p.noTime;
-  $("pPlace").value=p.place||"";$("pLon").value=p.manual?p.lon:"";$("pTz").value=p.manual?p.tz:"";
+  $("pPlace").value=p.place||"";$("pLon").value=p.manual?p.lon:"";$("pTz").value=p.manual?p.tz:"";$("pLat").value=p.manual&&p.lat!=null?p.lat:"";
   document.querySelectorAll('input[name=pGender]').forEach(r=>r.checked=r.value===p.gender);
-  $("pFocus").value=p.focus||"none";$("pEmail").value=p.email||"";
+  $("pFocus").value=p.focus||"none";$("pThai").checked=!!p.thai;
   $("pTime").disabled=$("pNoTime").checked;$("pCancel").hidden=!profile;$("pErr").textContent="";
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
   setTimeout(()=>$("pName").focus(),30);
@@ -691,13 +821,13 @@ $("pf").addEventListener("submit",async e=>{
   const g=document.querySelector('input[name=pGender]:checked');
   const Y=+$("pYear").value,M=+$("pMonth").value,D=+$("pDay").value;
   const okDate=Y&&M&&D&&new Date(Y,M-1,D).getDate()===D&&new Date(Y,M-1,D)<=new Date();
-  const p={name:$("pName").value.trim(),dob:okDate?`${Y}-${pad(M)}-${pad(D)}`:"",time:$("pTime").value,noTime:$("pNoTime").checked,place:$("pPlace").value.trim(),gender:g?g.value:"",focus:$("pFocus").value,email:$("pEmail").value.trim()};
-  const mLon=$("pLon").value,mTz=$("pTz").value,manual=mLon!==""&&mTz!=="";
-  const err=!p.name?"Please enter your name.":!(Y&&M&&D)?"Please choose your day, month and year of birth.":!okDate?"That date doesn't exist. Please check the day and month.":(!p.noTime&&!p.time)?"Enter your birth time, or tick \"I don't know my birth time\".":!p.place&&!manual?"Please enter your place of birth.":!p.gender?"Please choose a gender so the luck cycles can be calculated.":"";
+  const p={name:$("pName").value.trim(),dob:okDate?`${Y}-${pad(M)}-${pad(D)}`:"",time:$("pTime").value,noTime:$("pNoTime").checked,place:$("pPlace").value.trim(),gender:g?g.value:"",focus:$("pFocus").value,thai:$("pThai").checked};
+  const mLon=$("pLon").value,mTz=$("pTz").value,mLat=$("pLat").value,manual=mLon!==""&&mTz!=="";
+  const err=!p.name?"Please enter your name.":!(Y&&M&&D)?"Please choose your day, month and year of birth.":!okDate?"That date doesn't exist. Please check the day and month.":(!p.noTime&&!p.time)?"Enter your birth time, or tick \"I don't know my birth time\".":!p.place&&!manual?"Please enter your place of birth.":!p.gender?"Please choose male or female. It sets your luck cycles and partner star.":"";
   if(err){$("pErr").textContent=err;return}
   const btn=$("pf").querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Finding your birthplace…";$("pErr").textContent="";
-  if(manual)Object.assign(p,{lon:+mLon,tz:+mTz,loc:p.place||"Custom location",src:"manual",manual:true});
-  else if(profile&&!profile.manual&&profile.place===p.place&&profile.dob===p.dob&&profile.time===p.time&&profile.lon!=null)Object.assign(p,{lon:profile.lon,tz:profile.tz,loc:profile.loc,zone:profile.zone,src:profile.src});
+  if(manual)Object.assign(p,{lon:+mLon,tz:+mTz,lat:mLat===""?null:+mLat,loc:p.place||"Custom location",src:"manual",manual:true});
+  else if(profile&&!profile.manual&&profile.place===p.place&&profile.dob===p.dob&&profile.time===p.time&&profile.lon!=null&&profile.lat!==undefined)Object.assign(p,{lon:profile.lon,lat:profile.lat,tz:profile.tz,loc:profile.loc,zone:profile.zone,src:profile.src});
   else Object.assign(p,await resolvePlace(p.place,p.dob,p.noTime?"":p.time));
   btn.disabled=false;btn.textContent="Show my reading";
   profile=p;store.set(p);dlg.close();render();memo();
@@ -726,10 +856,11 @@ const ro=new ResizeObserver(wheel);ro.observe($("fig"));
 /* ----- Render ----- */
 function render(){
   if(!profile){openDlg();return}
+  if(profile.gender!=="male"&&profile.gender!=="female"&&!dlg.open){setTimeout(()=>{openDlg();$("pErr").textContent="Please choose male or female to complete your profile."},0)}
   chart=buildChart(profile);
   const y=view.getFullYear(),m=view.getMonth()+1,d=view.getDate();
   day=readDay(chart,y,m,d);
-  const g=GOD[day.key],ch=chart,name=profile.name;
+  const g=GOD[day.key],ch=chart,name=(profile.name||"").trim().split(/\s+/)[0];
   const isToday=iso(view)===iso(new Date());
   const when=isToday?"today":"on this day";
   $("dateline").textContent=view.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(isToday?" · today":"");
@@ -738,15 +869,16 @@ function render(){
   $("pillarName").textContent=`${day.ts%2?"Yin":"Yang"} ${E[day.tE].n} over the ${B[day.tb][1]}`;
   $("pillarDesc").textContent=`${E[day.tE].n} brings ${E[day.tE].trait}.`;
   // score
-  const stars=v=>`<span class="stars" aria-label="${(Math.round(v/10)/2)} of 5 stars"><i style="width:${Math.round(v/10)*10}%"></i></span>`;
-  const label=v=>v>=88?"Excellent":v>=75?"Good":v>=62?"Fair":v>=48?"Mixed":"Challenging";
+  const stars=v=>`<span class="stars" role="img" aria-label="${(Math.round(v/10)/2)} of 5 stars"><i style="width:${Math.round(v/10)*10}%"></i></span>`;
+  const label=LABEL;
+  {const bh=day.good[0];$("oneLine").textContent=`${LABEL(day.sc)} day (${day.sc}/100): ${g.head.charAt(0).toLowerCase()+g.head.slice(1)}. Best time ${HOURS[bh]}, lucky colour ${E[day.le].col.split(/,| or /)[0].toLowerCase()}.`}
   $("glanceLbl").textContent=isToday?"Today at a glance":`${fmtShort(view)} at a glance`;
   $("scoreNum").innerHTML=`${day.sc}<small>/100</small>`;
-  $("ovStars").outerHTML=`<span class="stars big" id="ovStars" aria-label="${Math.round(day.sc/10)/2} of 5 stars"><i style="width:${Math.round(day.sc/10)*10}%"></i></span>`;
+  $("ovStars").outerHTML=`<span class="stars big" id="ovStars" role="img" aria-label="${Math.round(day.sc/10)/2} of 5 stars"><i style="width:${Math.round(day.sc/10)*10}%"></i></span>`;
   $("ovLabel").textContent=`${label(day.sc)} luck`;
   const LkG=E[day.le],AvG=E[day.av];
   const fitNote=day.fitL?"Suits your chart too":day.fitS?`For you: ${E[day.le2].col.toLowerCase()} works even better`:"";
-  $("glance").innerHTML=`<div><small>Lucky colour</small><span><i class="sw" style="background:${LkG.hex}"></i>${LkG.col}</span>${fitNote?`<small class="fit">${esc(fitNote)}</small>`:""}</div><div><small>Avoid colour</small><span><i class="sw" style="background:${AvG.hex}"></i>${AvG.col}</span></div><div><small>Moon</small><span>${moonIcon(day.mn.f,18)}${esc(day.mn.name)}</span></div>`;
+  $("glance").innerHTML=`<div><small>Lucky colour</small><span><i class="sw" style="background:${LkG.hex}"></i>${LkG.col}</span>${fitNote?`<small class="fit">${esc(fitNote)}</small>`:""}</div><div><small>Avoid colour</small><span><i class="sw" style="background:${AvG.hex}"></i>${AvG.col}</span></div><div><small>Moon</small><span>${moonIcon(day.mn.f,18)}${esc(day.mn.name)}</span><small class="fit">in ${SIGNS[day.mT][0]}</small></div><div><small>Your number today</small><span class="pdn">${day.pd}</span><small class="fit">${esc(DAYNUM[day.pd].split(",")[0].replace(" and"," &"))}</small></div>`;
   $("officer").className="officer "+day.off[2];$("officer").innerHTML=`<span class="han">${day.off[0]}</span><p><b>${esc(day.off[1])} day</b> (${day.off[2]==="good"?"auspicious":day.off[2]==="bad"?"inauspicious":"neutral"}). ${esc(day.off[3])}</p>`;
   const li=a=>a.map(([t,k])=>`<li>${esc(t)}${k===1?"<em>for you</em>":k===2?"<em>moon</em>":""}</li>`).join("");
   $("yiList").innerHTML=li(day.yi);$("jiList").innerHTML=li(day.ji);
@@ -754,21 +886,23 @@ function render(){
   $("areaRows").innerHTML=order.map(k=>{const v=day.areas[FKEYS.indexOf(k)];return`<div class="row${k===profile.focus?" focus":""}"><span>${FOCUS[k][1]}</span>${stars(v)}<span>${v}</span></div>`}).join("");
   // reading
   $("head").textContent=g.head;
-  $("god").textContent=`${g.zh} ${g.en} day`;
+  $("god").textContent=`${g.en} day · ${g.zh}${g.tr!==g.en?" "+g.tr:""}`;
   $("lead").textContent=g.lead;
   const OFFW={good:"The almanac backs bold moves today.",neutral:"Stick to the plan rather than reinventing it.",bad:"Hold big moves for a better day this week."};
-  const xtra={work:OFFW[day.off[2]],money:day.yi.some(x=>/payment|debts|assets|finances|Saving/i.test(x[0]))?"The almanac also favours money matters today.":day.ji.some(x=>/Lending|purchases|Impulse|Gambling|quick/i.test(x[0]))?"Keep your wallet closed to anything unplanned.":"",love:MLOVE[day.mn.name],health:MHEALTH[day.mn.name]};
+  const xtra={work:OFFW[day.off[2]],money:day.yi.some(x=>/owed|money|Saving|Budget/i.test(x[0]))?"The almanac also favours money matters today.":day.ji.some(x=>/Lending|purchases|impulse|bets|quick/i.test(x[0]))?"Keep your wallet closed to anything unplanned.":"",love:day.gl||MLOVE[day.mn.name],health:MHEALTH[day.mn.name]};
   $("areas").innerHTML=order.map(k=>`<div class="${k===profile.focus?"focus":""}"><h3>${k===profile.focus?"Your focus: ":""}${FOCUS[k][0]}</h3><p>${esc(g[k])} ${esc(xtra[k])}</p></div>`).join("");
   const tA=B[day.tb][1];
-  $("rel").hidden=day.rY==="none"&&day.rD==="none";
-  $("rel").innerHTML=`<p><b>Animal check.</b> Against your ${esc(B[ch.yb][1])} birth year, today's ${esc(tA)} ${esc(REL[day.rY])}${day.rD!=="none"&&ch.db!==ch.yb?` Against your ${esc(B[ch.db][1])} day branch, it ${esc(REL[day.rD])}`:""}</p>`;
+  const SRC={"Birth date":"#2459a8","Birth time":"#7b3fb0","Birthplace":"#17663f","Name":"#9e4a26","Gender":"#b81f18"};
+  const sigLi=x=>`<li class="${x.miss?"miss":""}"><span class="src" style="--sc:${SRC[x.src]}">${esc(x.src)}</span><p>${esc(x.txt)}</p>${x.fx?`<b class="fx ${x.fx>0?"up":"down"}">${x.fx>0?"+":"−"}${Math.abs(x.fx)}</b>`:""}</li>`;
+  const ranked=day.sig.map((x,i)=>({x,i,w:(x.miss?-1:Math.abs(x.fx))})).sort((a,b)=>b.w-a.w||a.i-b.i).map(o=>o.x);
+  $("sigs").innerHTML=ranked.slice(0,3).map(sigLi).join("")+(ranked.length>3?`<li class="morewrap"><details><summary>${ranked.length-3} more signals</summary><ul>${ranked.slice(3).map(sigLi).join("")}</ul></details></li>`:"");
   // luck cycle
   if(ch.luck){const L=ch.luck,c=L.cur;
     $("cycle").innerHTML=c?`<p><b>Your 10-year luck cycle.</b> Since about age ${fmtAge(c.from)} you've been in a ${esc(S[c.s][1])} ${esc(B[c.b][1])} period (${S[c.s][0]}${B[c.b][0]}), coloured by ${esc(E[c.s>>1].n)}. That's ${ch.fav.includes(c.s>>1)?"an element your chart welcomes, a supportive backdrop":"not your chart's favourite element, so steady effort matters more"} until about age ${fmtAge(c.to)}. Your cycles run ${L.fwd?"forward":"backward"} and change every 10 years.</p>`:`<p><b>Your 10-year luck cycle.</b> Your first luck period begins at about age ${fmtAge(L.start)}.</p>`;
-  }else $("cycle").innerHTML=`<p><b>Your 10-year luck cycle.</b> Add a gender in your profile to see it.</p>`;
+  }else $("cycle").innerHTML=`<p><b>Your 10-year luck cycle.</b> Choose male or female in your profile to see it.</p>`;
   // western
   const ws=ch.ws,sun=day.sun,rel=ws[3]===sun[3]?"the same element as your sign, a season that feels like home":WEL[ws[3]]===sun[3]?"a compatible element, so momentum comes easily":"a contrasting element, which pushes you to stretch";
-  $("west").innerHTML=`<p><b>Western sign.</b> You're a ${esc(ws[2])} (${esc(ws[3])}): ${esc(ws[4])}. The Sun is now in ${esc(sun[2])} (${esc(sun[3])}), ${rel}.</p>`;
+  $("west").innerHTML=`<p><b>Western chart.</b> Sun in ${esc(ws[2])} (${esc(ws[3])}): ${esc(ws[4])}. Moon in ${ch.moonSure?esc(SIGNS[ch.moonS][0]):"an uncertain sign (add your birth time)"}. ${ch.asc!==null?`${esc(SIGNS[ch.asc][0])} rising.`:"Rising sign needs your birth time and birthplace."}</p><p style="margin-top:8px"><b>Numerology.</b> Life path ${ch.lp} (${esc(NUMTRAIT[ch.lp])})${ch.ex?`, name number ${ch.ex} (${esc(NUMTRAIT[ch.ex])})`:". Add your name in English letters for a name number"}.</p>`;
   // luck chips
   const Lk=E[day.le];
   $("ask").textContent=ASK[(day.ti+cyc0(ch))%ASK.length];
@@ -776,8 +910,8 @@ function render(){
   const cols=[["Hour","h"],["Day","d"],["Month","m"],["Year","y"]];
   $("chart").innerHTML=cols.map(([l,k])=>{const p=ch.P[k];return`<div class="${k==="d"?"dm":""}"><small>${l}</small>${p?`<span class="han">${S[p[0]][0]}<br>${B[p[1]][0]}</span><small>${E[p[0]>>1].n} · ${B[p[1]][1]}</small>`:`<span class="han">?</span><small>time unknown</small>`}</div>`}).join("");
   const tzs=v=>`UTC${v>=0?"+":"−"}${Math.floor(Math.abs(v))}${Math.abs(v)%1?":"+pad(Math.round(Math.abs(v)%1*60)):""}`;
-  $("me").innerHTML=`<div class="chip" style="grid-column:1/-1"><small>Birthplace used${profile.src==="device"?" (not found, so this uses your device's time zone)":""}</small><span>${esc(profile.loc||profile.place||"")} · ${tzs(+profile.tz)} · ${Math.abs(+profile.lon).toFixed(1)}°${+profile.lon>=0?"E":"W"}</span></div><div class="chip"><small>Day Master (you)</small><span>${S[ch.dm][0]} ${ch.dm%2?"Yin":"Yang"} ${E[ch.dmE].n}, ${ch.strong?"strong":"gentle"}</span></div><div class="chip"><small>Helpful elements</small><span>${ch.fav.map(e=>E[e].n).join(", ")}</span></div><div class="chip"><small>Thai birth-day colour</small><span><i class="sw" style="background:${THAI[ch.wk][2]}"></i>${THAI[ch.wk][0]}, ${THAI[ch.wk][1]}</span></div>`;
-  if(!$("shareEmail").value)$("shareEmail").value=profile.email||"";
+  $("me").innerHTML=`<div class="chip" style="grid-column:1/-1"><small>Birthplace used${profile.src==="device"?" (not found, so this uses your device's time zone)":""}</small><span>${esc(profile.loc||profile.place||"")} · ${tzs(+profile.tz)} · ${Math.abs(+profile.lon).toFixed(1)}°${+profile.lon>=0?"E":"W"}</span></div><div class="chip"><small>Your element (Day Master)</small><span>${S[ch.dm][0]} ${ch.dm%2?"Yin":"Yang"} ${E[ch.dmE].n}, ${ch.strong?"strong":"gentle"}</span></div><div class="chip"><small>Helpful elements</small><span>${ch.fav.map(e=>E[e].n).join(", ")}</span></div><div class="chip"><small>Thai birth-day colour</small><span><i class="sw" style="background:${THAI[ch.wk][2]}"></i>${THAI[ch.wk][0]}, ${THAI[ch.wk][1]}</span></div>`;
+  if(!$("shareEmail").value){let e="";try{e=localStorage.getItem("elemShareEmail")||profile.email||""}catch(x){}$("shareEmail").value=e}
   ex=dayExtras(chart,y,m,d,new Date(y,m-1,d).getTimezoneOffset(),profile.name);
   summary=buildSummary(g,order);
   wheel();
@@ -793,14 +927,15 @@ function buildSummary(g,order){
     `Day pillar: ${S[day.ts][0]}${B[day.tb][0]} ${S[day.ts][1]} ${B[day.tb][1]} (${day.ts%2?"Yin":"Yang"} ${E[day.tE].n}, ${B[day.tb][1]})`,
     `Your Day Master: ${S[ch.dm][1]} ${E[ch.dmE].n}`,
     `Luck score: ${day.sc}/100 (${order.map(k=>FOCUS[k][1]+" "+day.areas[FKEYS.indexOf(k)]).join(", ")})`,"",
-    `Overall: ${day.sc>=88?"Excellent":day.sc>=75?"Good":day.sc>=62?"Fair":day.sc>=48?"Mixed":"Challenging"} · Lucky colour ${E[day.le].col.toLowerCase()} · Avoid ${E[day.av].col.toLowerCase()} · Moon: ${day.mn.name}`,
+    `Overall: ${LABEL(day.sc)} (${day.sc}/100) · Lucky colour ${E[day.le].col.toLowerCase()} · Avoid ${E[day.av].col.toLowerCase()} · Moon: ${day.mn.name}`,
     `${day.off[1]} day (${day.off[0]}). Auspicious: ${day.yi.map(x=>x[0]).join(", ")}`,
     `Avoid: ${day.ji.map(x=>x[0]).join(", ")}`,
-    `Today's card: No. ${ex.no} of 60, "The ${ex.stemImg[0]} over the ${ex.brImg[0]}". Word of the day: ${ex.word}`,
+    ...day.sig.filter(x=>!x.miss).map(x=>`${x.src}: ${x.txt}`),"",
+    `Today's card: No. ${ex.no} of 60, "The ${ex.stemImg[0]} over the ${ex.brImg[0]}" ${VERB[day.key]} your ${SIMG[chart.dm][0]}. ${cardInfo().msg} Word: ${ex.word}`,
     ...ex.special.map(x=>`${x[0]}: ${x[1]}`),"",
     `${g.head}: your ${g.en} day`,g.lead,"",
     ...order.map(k=>`${FOCUS[k][0]}: ${g[k]}`),"",
-    `Lucky numbers: ${Lk.num}`,
+    `Lucky numbers: ${luckyNums(day).list.join(", ")}`,
     `Wealth direction ${day.wealth} · Joy direction ${day.joy} · Eat: ${pick(FOOD).toLowerCase()} · Carry: ${pick(CARRY).toLowerCase()}`,
     `Good hours: ${day.good.map(h=>HOURS[h]).join(", ")}`+(day.bad.length?` · Careful: ${day.bad.map(h=>HOURS[h]).join(", ")}`:""),"",
     `Reflect: ${$("ask").textContent}`];
@@ -810,10 +945,10 @@ function buildSummary(g,order){
 /* ----- Daily layer: card, sky, guide, week, check-in, streak ----- */
 const LS={get(k,d){try{const v=JSON.parse(Vault.read(k));return v??d}catch(e){return d}},set(k,v){Vault.write(k,JSON.stringify(v))}};
 const DARK=["#1f6b39","#b0321c","#7f5a12","#4b525c","#1b3f7a"];
-const FOOD=[["Leafy greens, sprouts, and something a little sour like lime","A big green salad or stir-fried morning glory","Green tea and anything with fresh herbs","Pickles, green mango or something tangy"],["Something warm and slightly bitter: tea, tomatoes, a little chilli","Grilled food with a bit of char","Red fruit like watermelon, strawberries or red grapes","Coffee or dark chocolate in moderation"],["Grounding, gently sweet foods: pumpkin, sweet potato, rice, corn","A warm bowl of rice porridge (jok)","Root vegetables, taro or sticky rice","Banana, papaya or a little honey"],["Clean, pungent flavours: ginger, garlic, radish, pear","Something with white pepper or spring onion","Tofu, white rice and steamed fish","Asian pear, white radish soup or lotus root"],["Soups, seaweed, black beans or fish","Clear soup with seafood","Black sesame, mushrooms or a miso broth","Plenty of water and something lightly salty"]];
+const FOOD=[["Leafy greens, sprouts, and something a little sour like lime","A big green salad or stir-fried greens like bok choy","Green tea and anything with fresh herbs","Pickles, green mango or something tangy"],["Something warm and slightly bitter: tea, tomatoes, a little chilli","Grilled food with a bit of char","Red fruit like watermelon, strawberries or red grapes","Coffee or dark chocolate in moderation"],["Grounding, gently sweet foods: pumpkin, sweet potato, rice, corn","A warm bowl of rice porridge (congee)","Root vegetables, taro or sticky rice","Banana, papaya or a little honey"],["Clean, pungent flavours: ginger, garlic, radish, pear","Something with white pepper or spring onion","Tofu, white rice and steamed fish","Asian pear, white radish soup or lotus root"],["Soups, seaweed, black beans or fish","Clear soup with seafood","Black sesame, mushrooms or a miso broth","Plenty of water and something lightly salty"]];
 const RITUAL=[["Stretch for five minutes, or water a plant and set one growth goal.","Write three things you want to grow this month.","Walk somewhere green for ten minutes.","Start something small you've been putting off."],["Get ten minutes of sunlight, or light a candle while you plan the day.","Tell someone what you appreciate about them.","Do something that makes you laugh before noon.","Put on the brightest thing you own."],["Tidy one surface and eat one meal slowly, without your phone.","Call or message a family member.","Stand barefoot on the ground for a minute.","Cook or share a simple, home-style meal."],["Clear one drawer or inbox folder and make one decision you've been avoiding.","Write tomorrow's to-do list tonight, in order.","Polish your shoes, watch or glasses.","Say no to one thing that drains you."],["Drink a glass of water slowly, then take a short, quiet walk.","Spend five minutes with your eyes closed, just breathing.","Take a longer shower or bath and let your mind wander.","Write down a dream or an idea before it fades."]];
 const CARRY=[["Something wooden, or a small plant on your desk","A green item, like a pen, keychain or phone case","A book or notebook you're working through","A wooden bead bracelet or comb"],["Something red, or a warm drink in a favourite cup","A red thread, ribbon or envelope","A photo of someone who makes you smile","A candle or a small light for your desk"],["A ceramic or stone object, like a pebble or a mug from home","Something yellow or beige","A crystal or a smooth stone in your pocket","A snack from home to share"],["A watch, a coin or metal jewellery","A white handkerchief or a clean, crisp shirt","A metal pen or keyring","A coin in your wallet that you don't spend"],["A water bottle, or something black or deep blue","Something dark blue, like a scarf or tie","A small mirror or anything glass","A bottle of water you finish before evening"]];
-const pick=arr=>arr[day.le][day.ti%arr[day.le].length];
+const pick=arr=>arr[day.le][(day.ti+hashStr(profile.dob||""))%arr[day.le].length];
 const MLOVE={"New Moon":"A fresh start in a relationship is possible.","Waxing Crescent":"Small gestures land well.","First Quarter":"Talk through friction instead of avoiding it.","Waxing Gibbous":"Plan something together.","Full Moon":"Feelings are louder than usual. Lead with warmth.","Waning Gibbous":"Share a memory or some gratitude.","Last Quarter":"Let an old grievance go.","Waning Crescent":"Quiet time together beats a big night out."};
 const MHEALTH={"New Moon":"Begin a habit gently.","Waxing Crescent":"Add one healthy thing rather than cutting three.","First Quarter":"Watch for strain and stretch more.","Waxing Gibbous":"Good energy for a harder workout.","Full Moon":"Sleep may be lighter. Wind down early.","Waning Gibbous":"Moderate exercise suits today.","Last Quarter":"Detox from screens for an hour.","Waning Crescent":"Rest is the productive choice tonight."};
 const RATES=["Rough","Meh","Okay","Good","Great"];
@@ -821,21 +956,53 @@ let ex=null;
 const todayIso=()=>iso(new Date());
 const fmtShort=dt=>dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 function wrap(t,n){const w=t.split(" "),o=[];let l="";for(const x of w){if((l+" "+x).trim().length>n){o.push(l.trim());l=x}else l+=" "+x}if(l.trim())o.push(l.trim());return o}
+/* ---- Personal daily card: the day's pillar read against YOUR Day Master, with art seeded by date + name + birth date ---- */
+const VERB={friend:"stands beside",rob:"challenges",eat:"draws out",hurt:"sparks",iwealth:"opens a door for",dwealth:"rewards",kill:"tests",off:"guides",ires:"whispers to",dres:"shelters"};
+const CARDMSG={friend:["Someone on your level is your best ally today. Say yes to working side by side.","Back yourself. You don't need permission for the plan you already trust.","Share the load today. Two people with the same goal move faster than one."],
+ rob:["Competition brings out your best. Play fair and play to win.","Guard your wallet and your ideas today. Not everyone who asks is a friend.","Turn rivalry into energy, and make the bold ask you've been rehearsing."],
+ eat:["Make something just for the joy of it. Pleasure is productive today.","Your ease is your charm. Teach, cook or create, and people will gather.","Slow down and savour. A relaxed you is a lucky you today."],
+ hurt:["Your sharpest idea wants out. Say it with a smile, not a sword.","Kindly break one rule that no longer serves you.","Brilliance needs an audience. Present, perform, pitch."],
+ iwealth:["Opportunity knocks from an unexpected door. Open it, carefully.","Be generous with your network. It pays back faster than you think.","A side road leads somewhere good today. Take the detour."],
+ dwealth:["Small, steady steps fill the jar. Finish one money task today.","Keep your promises today, and the rewards will follow.","Count what you have before you chase more. Plenty is already here."],
+ kill:["Pressure is shaping you into something stronger. Meet it head-on.","Do the hardest thing first, then let the rest of the day be kind.","Draw one clear boundary today, and hold it calmly."],
+ off:["Do it properly, and someone important will notice.","Structure is your friend today. Follow the process and earn respect.","Be the reliable one in the room. Today that's quietly powerful."],
+ ires:["Trust the odd hunch. Your intuition is ahead of the facts today.","Learn something no one asked you to. It will matter later.","Take a quiet hour alone. The answer arrives in the silence."],
+ dres:["Help is closer than you think. Ask, and accept it graciously.","Rest isn't a reward today, it's the plan.","Thank a mentor. Gratitude opens the next door."]};
+function cardInfo(){
+  const seed=hashStr(`${iso(view)}|${profile.name}|${profile.dob}`);
+  const rare=[];
+  if(ex.special.length)rare.push(ex.special[0][0]);
+  if(chart.ex&&reduceN(chart.ex)===day.pd)rare.push("Your number day");
+  if(mod(day.mT-chart.sunS,12)===0)rare.push("Moon in your sign");
+  if(day.sc>=90)rare.push("High-luck day");
+  return{seed,me:SIMG[chart.dm][0],msg:CARDMSG[day.key][seed%3],rare};
+}
 function cardSVG(){
-  const c=DARK[day.tE],t1=`The ${ex.stemImg[0]}`,t2=`over the ${ex.brImg[0]}`;
-  const msg=wrap(`${ex.stemImg[1]} ${ex.brImg[1]}`,30);
+  const ci=cardInfo(),c=DARK[day.tE],acc=["#6fe0a0","#ff8a6b","#f5c95a","#e8ebf0","#7dbcff"][day.le],first=(profile.name||"").trim().split(/\s+/)[0];
   const dt=view.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
   const f='font-family="IBM Plex Sans,Helvetica,Arial,sans-serif"',fs='font-family="Shippori Mincho B1,Songti SC,serif"';
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 460" width="300" height="460"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14101a"/></linearGradient></defs><rect width="300" height="460" rx="16" fill="url(#cg)"/><rect x="10" y="10" width="280" height="440" rx="10" fill="none" stroke="rgba(255,255,255,.35)"/>
-<text x="150" y="38" text-anchor="middle" ${f} font-size="11" fill="rgba(255,255,255,.8)" letter-spacing="1">No. ${ex.no} of 60 · ${esc(dt)}</text>
-<text x="150" y="128" text-anchor="middle" ${fs} font-size="78" font-weight="800" fill="#fff">${S[day.ts][0]}${B[day.tb][0]}</text>
-<text x="150" y="170" text-anchor="middle" ${fs} font-size="21" font-weight="800" fill="#fff">${esc(t1)}</text>
-<text x="150" y="196" text-anchor="middle" ${fs} font-size="21" font-weight="800" fill="#fff">${esc(t2)}</text>
-<line x1="110" y1="218" x2="190" y2="218" stroke="rgba(255,255,255,.5)"/>
-<text x="150" y="252" text-anchor="middle" ${f} font-size="11" fill="rgba(255,255,255,.75)">Word of the day</text>
-<text x="150" y="282" text-anchor="middle" ${fs} font-size="28" font-weight="800" fill="#fff">${esc(ex.word)}</text>
-${msg.map((l,i)=>`<text x="150" y="${322+i*20}" text-anchor="middle" ${f} font-size="13.5" fill="#fff">${esc(l)}</text>`).join("")}
-<text x="150" y="430" text-anchor="middle" ${f} font-size="12" fill="rgba(255,255,255,.85)">For ${esc(profile.name)} · ${E[chart.dmE].n} Day Master · Luck ${day.sc}</text></svg>`;
+  // generative constellation: unique to this person on this date
+  let r=ci.seed||1;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  const n=6+Math.floor(rnd()*3),pts=[];for(let i=0;i<n;i++)pts.push([30+rnd()*240,52+rnd()*92]);
+  pts.sort((a,b)=>a[0]-b[0]);
+  const dust=Array.from({length:26},()=>`<circle cx="${(20+rnd()*260).toFixed(1)}" cy="${(46+rnd()*370).toFixed(1)}" r="${(rnd()*.9+.3).toFixed(2)}" fill="#fff" opacity="${(rnd()*.4+.15).toFixed(2)}"/>`).join("");
+  const art=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${acc}" stroke-opacity=".4" stroke-width="1.1"/>`+pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i%3===0?3:2}" fill="#fff"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i%3===0?7:5}" fill="${acc}" opacity=".25"/>`).join("");
+  const msg=wrap(ci.msg,32).slice(0,4);
+  const badge=ci.rare.length?`<rect x="196" y="20" width="84" height="20" rx="10" fill="${acc}"/><text x="238" y="34" text-anchor="middle" ${f} font-size="10.5" font-weight="700" fill="#14101a">RARE CARD</text>`:"";
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 460" width="300" height="460"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#14101a"/></linearGradient></defs><rect width="300" height="460" rx="16" fill="url(#cg)"/>${dust}<rect x="10" y="10" width="280" height="440" rx="10" fill="none" stroke="rgba(255,255,255,.35)"/>
+<text x="22" y="34" ${f} font-size="10.5" fill="rgba(255,255,255,.8)">No. ${ex.no} of 60 · ${esc(dt)}</text>${badge}
+${art}
+<text x="150" y="124" text-anchor="middle" ${fs} font-size="58" font-weight="800" fill="#fff" opacity=".95">${S[day.ts][0]}${B[day.tb][0]}</text>
+<text x="150" y="160" text-anchor="middle" ${fs} font-size="18" font-weight="800" fill="#fff">The ${esc(ex.stemImg[0])}</text>
+<text x="150" y="182" text-anchor="middle" ${fs} font-size="16" font-weight="800" fill="#fff">over the ${esc(ex.brImg[0])}</text>
+<text x="150" y="204" text-anchor="middle" ${f} font-size="12.5" fill="rgba(255,255,255,.85)">${esc(VERB[day.key])} your ${esc(ci.me)}</text>
+<line x1="110" y1="218" x2="190" y2="218" stroke="rgba(255,255,255,.45)"/>
+<text x="150" y="240" text-anchor="middle" ${f} font-size="10.5" fill="rgba(255,255,255,.7)">${esc(first)}'s word for today</text>
+<text x="150" y="268" text-anchor="middle" ${fs} font-size="27" font-weight="800" fill="${acc}">${esc(ex.word)}</text>
+${msg.map((l,i)=>`<text x="150" y="${302+i*19}" text-anchor="middle" ${f} font-size="13.5" fill="#fff">${esc(l)}</text>`).join("")}
+${ci.rare.length?`<text x="150" y="388" text-anchor="middle" ${f} font-size="11" fill="${acc}">✦ ${esc(ci.rare.join(" · "))}</text>`:""}
+<text x="150" y="410" text-anchor="middle" ${f} font-size="11" fill="rgba(255,255,255,.78)">Personal day ${day.pd} · Moon in ${SIGNS[day.mT][0]} · Luck ${day.sc}</text>
+<text x="150" y="432" text-anchor="middle" ${f} font-size="12" font-weight="600" fill="#fff">For ${esc(first)}, ${S[chart.dm][1]} ${E[chart.dmE].n}${chart.asc!==null?` · ${SIGNS[chart.asc][0]} rising`:""}</text></svg>`;
 }
 function renderCard(){
   const vi=iso(view),ti=todayIso(),cards=LS.get("elemCards",{}),el=$("card");
@@ -870,13 +1037,13 @@ function renderGuide(){
   const Lk=E[day.le],avoid=E[chart.strong?mod2(chart.dmE+4):mod2(chart.dmE+3)];
   const ally=mod2x(1-day.tb),tri=[mod2x(day.tb+4),mod2x(day.tb+8)],clash=mod2x(day.tb+6);
   const best=day.good[0];
-  const careful=day.bad.length?` Avoid ${HOURS[day.bad[0]]} for anything delicate.`:"";
-  const items=[["Carry",pick(CARRY)+"."],["Eat",pick(FOOD)+"."],["Lucky directions",`Wealth: ${day.wealth}. Joy: ${day.joy}. Face the wealth direction for money talks, and the joy direction for good news and dates.`],["Best time",`${HOURS[best]} (${B[best][1]} hour) for your most important task.${careful}`],["Two-minute ritual",pick(RITUAL)],["Lucky numbers",`${Lk.num}. Use them for a table number, a time or a price you set.`],["People today",`Easy allies: Year of the ${B[ally][1]}, ${B[tri[0]][1]} or ${B[tri[1]][1]}. Be patient with Year of the ${B[clash][1]} people.`],["thai",""]];
+  const items=[["Carry",pick(CARRY)+"."],["Eat",pick(FOOD)+"."],["Lucky directions",`Wealth: ${day.wealth}. Joy: ${day.joy}. Face the wealth direction for money talks, and the joy direction for good news and dates.`],["Best time",(()=>{const hi=day.hourInfo(best),others=day.good.slice(1).map(h=>HOURS[h]).join(" and ");return `${HOURS[best]} (${B[best][1]} hour, ${hi[1]} ${hi[0]}) for your most important task.${others?` Also lucky: ${others}.`:""} Careful at ${HOURS[day.bad[0]]}, which clashes with today${day.bad[1]!==undefined?`, and ${HOURS[day.bad[1]]}, which clashes with you`:""}.`})()],["Two-minute ritual",pick(RITUAL)],["Lucky numbers",(()=>{const L=luckyNums(day);return `${L.list.join(", ")}. ${L.el} is today's ${E[day.le].n} number, ${L.pd} is your personal day, and ${L.combo} is the two together.`})()],["People today",`Easy allies: Year of the ${B[ally][1]}, ${B[tri[0]][1]} or ${B[tri[1]][1]}. Be patient with Year of the ${B[clash][1]} people.`],profile.thai?["thai",""]:["Moon tip",day.mf[7]]];
   const T=taksa(view.getDay()),wd=view.toLocaleDateString("en-GB",{weekday:"long"});
   const tsw=c=>`<i class="sw" style="background:${c[1]}"></i>`;
-  $("guide").innerHTML=items.map(([h,p])=>h==="thai"?`<div><small>Thai colours for ${esc(wd)}</small><p class="tk"><span>${tsw(T.work)}Work: ${esc(T.work[0].toLowerCase())}</span><span>${tsw(T.money)}Money: ${esc(T.money[0].toLowerCase())}</span><span>${tsw(T.luck)}Luck: ${esc(T.luck[0].toLowerCase())}</span><span>${tsw(T.avoid)}Avoid: ${esc(T.avoid[0].toLowerCase())}</span></p></div>`:`<div><small>${h}</small><p>${esc(p)}</p></div>`).join("");
+  $("guide").innerHTML=items.map(([h,p])=>h==="thai"?`<div><small>Thai tradition: colours for ${esc(wd)}</small><p class="tk"><span>${tsw(T.work)}Work: ${esc(T.work[0].toLowerCase())}</span><span>${tsw(T.money)}Money: ${esc(T.money[0].toLowerCase())}</span><span>${tsw(T.luck)}Luck: ${esc(T.luck[0].toLowerCase())}</span><span>${tsw(T.avoid)}Avoid: ${esc(T.avoid[0].toLowerCase())}</span></p></div>`:`<div><small>${h}</small><p>${esc(p)}</p></div>`).join("");
 }
 const mod2=e=>((e%5)+5)%5,mod2x=b=>((b%12)+12)%12;
+const LABEL=v=>v>=88?"Excellent":v>=75?"Good":v>=62?"Fair":v>=48?"Mixed":"Low-key";
 const scCol=v=>v>=88?"#2fbf71":v>=75?"#9ad14b":v>=62?"#f2c14e":v>=48?"#f28c38":"#e5484d";
 const winDay=i=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+i)};
 function renderWeek(){
@@ -943,19 +1110,19 @@ function renderGone(){
   $("hCard").textContent=isT?"Today's card":`Card for ${dn}`;
   $("hGuide").textContent=isT?"Make today work":`Guide for ${dn}`;
   $("hCi").textContent=isT?"Tonight's check-in":`Check-in for ${dn}`;
-  $("hYi").textContent=isT?"Auspicious today":"Auspicious";$("hJi").textContent=isT?"Avoid today":"Avoid";
+  $("hYi").textContent=isT?"Auspicious today":"Auspicious";$("hSig").textContent=isT?"Your personal signals today":"Your personal signals";$("hJi").textContent=isT?"Avoid today":"Avoid";
   $("hShare").textContent=isT?"Take today with you":`Keep ${dn}'s reading`;
   $("ciLbl").textContent=isT?"One line about today (optional)":"One line about that day (optional)";
-  if(!isT&&!fut)$("title").textContent=`${profile.name}, your reading for ${dn}`;
+  if(!isT&&!fut)$("title").textContent=`${(profile.name||"").trim().split(/\s+/)[0]}, your reading for ${dn}`;
   g.hidden=!fut;if(!fut)return;
   const back=`<button class="btn pri" type="button" data-today>Back to today</button>`;
   if(fut){
     const n=Math.round((new Date(view.getFullYear(),view.getMonth(),view.getDate())-new Date(new Date().toDateString()))/864e5);
-    $("title").textContent=`${profile.name}, ${fmtShort(view)} is still ahead`;
+    $("title").textContent=`${(profile.name||"").trim().split(/\s+/)[0]}, ${fmtShort(view)} is still ahead`;
     g.innerHTML=`<div class="gonebox fut"><span class="han big">${S[day.ts][0]}${B[day.tb][0]}</span><div><h2>Not yet</h2><p>This day unlocks in ${n} day${n>1?"s":""}, at midnight. For now you can see its overall score. Its card, guide, auspicious list and full reading appear only on the day itself.</p><p class="hint">Early hint: it's ${day.off[2]==="good"?"an auspicious":day.off[2]==="bad"?"an inauspicious":"a neutral"} day in the almanac.</p>${back}</div></div>`;
   }else{
     const ci=LS.get("elemCheckins",{})[vi],drawn=LS.get("elemCards",{})[vi]!=null;
-    $("title").textContent=`${profile.name}, ${fmtShort(view)} has passed`;
+    $("title").textContent=`${(profile.name||"").trim().split(/\s+/)[0]}, ${fmtShort(view)} has passed`;
     g.innerHTML=`<div class="gonebox">${drawn?`<div class="mini">${cardSVG()}</div>`:`<span class="han big dim">${S[day.ts][0]}${B[day.tb][0]}</span>`}<div><h2>This day has gone</h2><p>It was ${day.off[2]==="good"?"an auspicious":day.off[2]==="bad"?"an inauspicious":"a neutral"} ${esc(day.off[1])} day, scoring ${day.sc}. Its full reading was only open on the day.</p>${drawn?"<p>You collected its card.</p>":"<p>You didn't draw its card. It returns in the 60-day cycle.</p>"}${ci?`<p>You said it was <b>${esc(RATES[ci.r-1])}</b>${ci.n?`: "${esc(ci.n)}"`:"."}</p>`:`<p>You didn't check in. How did it actually go?</p><div class="rate">${RATES.map((r,i)=>`<button class="btn" type="button" data-late="${i+1}">${r}</button>`).join("")}</div>`}${back}</div></div>`;
   }
 }
@@ -987,7 +1154,8 @@ $("copyBtn").addEventListener("click",async()=>{
   catch(e){const ta=document.createElement("textarea");ta.value=summary;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();status(ok?"Summary copied.":"Couldn't copy automatically. Please try again.")}
 });
 $("mailBtn").addEventListener("click",()=>{
-  const to=$("shareEmail").value.trim(),subj=`Your daily element horoscope: ${view.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`;
+  const to=$("shareEmail").value.trim();try{if(to)localStorage.setItem("elemShareEmail",to)}catch(x){}
+  const subj=`Your daily element horoscope: ${view.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`;
   location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(summary)}`;
   status("Opening your mail app. If nothing happens, use Copy summary instead.");
 });
@@ -1008,6 +1176,8 @@ if(ejsOn){
 }
 
 render();
+/* Profiles saved before Rising signs existed have no latitude: look it up once in the background */
+if(profile&&!profile.manual&&profile.lat===undefined&&profile.place)resolvePlace(profile.place,profile.dob,profile.noTime?"":profile.time).then(r=>{if(!profile||profile.lat!==undefined)return;profile={...profile,lat:r.lat??null,lon:r.lon,tz:r.tz,loc:r.loc,src:r.src};store.set(profile);render()});
 /* If the browser cleared localStorage but the IndexedDB copy survived, bring everything back */
 idbAll().then(all=>{let got=false;for(const k of VKEYS){let has=false;try{has=localStorage.getItem(k)!=null}catch(e){}if(!has&&all[k]!=null){Vault.write(k,all[k]);got=true}}
   if(got){profile=store.get();if(profile){if(dlg.open)dlg.close();render();memo()}}});
